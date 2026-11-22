@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{PAGE_TITLE}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Layout: one reading column for a phone held at the pulpit; sticky tool bar on top, scripture set apart as olive-inked blocks */
+:root {
+  --bg: #f6f1e4;          /* sun-bleached sand */
+  --surface: #ece4cf;     /* scripture block ground */
+  --ink: #2a2a20;
+  --muted: #6b6852;
+  --olive: #4f6a45;       /* olive-tree green from the sketch */
+  --date: #a46a12;        /* Jericho date-palm gold */
+  --line: #d6cbb0;
+  --bar: rgba(246,241,228,.94);
+
+  --font-display: "Alegreya", Georgia, "Times New Roman", serif;
+  --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+
+  --size: 20px;           /* reader-adjustable base size */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
+    --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
+  --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--size);
+  line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bar);
+}
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.bar-inner {
+  display: flex; align-items: center; gap: 8px;
+  padding-block: 8px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  max-width: 760px; margin: 0 auto;
+}
+.btn {
+  font: 500 16px/1 var(--font-body);
+  color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 10px;
+  min-height: 44px; min-width: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.btn:active { background: var(--surface); }
+.btn:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+.btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.menu-btn { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+.menu-btn .now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timer { font-variant-numeric: tabular-nums; min-width: 72px; }
+.timer.running { color: var(--olive); border-color: var(--olive); }
+.progress { height: 3px; background: transparent; }
+.progress span { display: block; height: 100%; width: 0; background: var(--date); }
+
+/* ---------- section sheet ---------- */
+.sheet {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet-panel {
+  background: var(--bg); color: var(--ink);
+  width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
+  border-radius: 18px 18px 0 0;
+  padding-block: 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet h2 { font: 700 13px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 8px 4px 10px; }
+.sheet ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sheet a {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 12px 10px; border-radius: 10px;
+  color: var(--ink); text-decoration: none; font-size: 18px;
+}
+.sheet a:active, .sheet a:focus-visible { background: var(--surface); outline: none; }
+.sheet a.sub { padding-left: 36px; font-size: 16px; color: var(--muted); }
+.sheet a .n { font-family: var(--font-display); font-weight: 700; color: var(--date); min-width: 16px; }
+.sheet a.here { background: var(--surface); }
+.sheet-tools { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.sheet-tools .btn { flex: 1 1 140px; }
+
+/* ---------- content ---------- */
+main {
+  max-width: 680px; margin: 0 auto;
+  padding-block: 0 40vh;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+.hero { margin: 0 calc(-1 * max(18px, env(safe-area-inset-left, 0px))); }
+.hero img { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+@media (min-width: 720px) { .hero { margin: 16px 0 0; } .hero img { border-radius: 12px; } }
+
+header.title { padding-block: 22px 8px; }
+.eyebrow { font: 700 13px/1.2 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--olive); }
+h1 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 2em; line-height: 1.1; margin: 8px 0 6px; text-wrap: balance;
+}
+.en { font-family: var(--font-display); font-style: italic; color: var(--muted); font-size: .9em; margin: 0; }
+
+section { padding-block: 10px; }
+h2 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.45em; line-height: 1.15; margin: 1.4em 0 .5em; text-wrap: balance;
+  display: flex; align-items: baseline; gap: .45em;
+}
+h2 .num {
+  font-size: .8em; color: var(--date);
+  border: 2px solid var(--date); border-radius: 999px;
+  width: 1.5em; height: 1.5em; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1; transform: translateY(-.1em);
+}
+h3 {
+  font: 700 .72em/1.2 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--olive); margin: 2em 0 .6em;
+}
+p { margin: 0 0 .7em; }
+strong { font-weight: 700; }
+
+/* key statements */
+.statement {
+  font-family: var(--font-display); font-size: 1.2em; line-height: 1.35;
+  margin: .2em 0 .6em;
+}
+.statement.q { color: var(--olive); font-style: italic; }
+
+/* questions inside the notes */
+.ask { color: var(--olive); font-weight: 500; }
+
+/* scripture */
+.scripture {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  margin: .4em 0 1em;
+  font-family: var(--font-display);
+  font-size: 1.05em; line-height: 1.5;
+}
+.scripture .ref {
+  display: block;
+  font: 700 .68em/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--date); margin-bottom: 6px;
+}
+.scripture p { margin: 0 0 .35em; }
+.scripture p:last-child { margin-bottom: 0; }
+.scripture sup { font: 700 .62em/1 var(--font-body); color: var(--olive); margin-right: 3px; vertical-align: .45em; }
+
+/* illustrations: something the preacher tells, not reads */
+.illus {
+  border: 1.5px dashed var(--date);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: .4em 0 1em;
+}
+.illus .tag {
+  display: inline-block; font: 700 .66em/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--bg); background: var(--date); border-radius: 6px; padding: 5px 8px; margin-bottom: 8px;
+}
+.illus p { margin: 0; }
+
+ul.pts { margin: 0 0 .8em; padding-left: 1.1em; }
+ul.pts li { margin-bottom: .45em; padding-left: .2em; }
+ul.pts li::marker { color: var(--date); }
+ul.pts ul { margin: .45em 0 0; padding-left: 1.1em; }
+ul.pts ul li::marker { color: var(--olive); }
+ul.pts li.nest { list-style: none; }
+
+hr.div { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0 .4em; }
+
+.end { text-align: center; color: var(--muted); font-family: var(--font-display); font-style: italic; margin-top: 2em; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <button class="btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="sheet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span class="now" id="nowLabel">Secciones</span>
+    </button>
+    <button class="btn" id="smaller" type="button" aria-label="Letra más pequeña">A−</button>
+    <button class="btn" id="bigger" type="button" aria-label="Letra más grande">A+</button>
+    <button class="btn timer" id="timer" type="button" aria-label="Reloj: tocar para iniciar o pausar">0:00</button>
+  </div>
+  <div class="progress"><span id="prog"></span></div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Secciones del sermón" hidden>
+  <div class="sheet-panel">
+    <h2>Ir a</h2>
+    <ol id="toc">
+      {{TOC}}
+    </ol>
+    <div class="sheet-tools">
+      <button class="btn" id="themeBtn" type="button">Modo oscuro</button>
+      <button class="btn" id="resetTimer" type="button">Reiniciar reloj</button>
+      <button class="btn" id="closeSheet" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  {{HERO}}
+
+  <header class="title">
+    <div class="eyebrow">{{EYEBROW}}</div>
+    <h1>{{H1}}</h1>
+    {{EN}}
+  </header>
+
+{{CONTENT}}
+  <p class="end">Fin · Invitación</p>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ----- font size ----- */
+  var size = parseInt(store.get('sermon-size'), 10) || 20;
+  function applySize() { root.style.setProperty('--size', size + 'px'); store.set('sermon-size', size); }
+  applySize();
+  document.getElementById('smaller').onclick = function () { size = Math.max(15, size - 2); applySize(); };
+  document.getElementById('bigger').onclick = function () { size = Math.min(34, size + 2); applySize(); };
+
+  /* ----- theme ----- */
+  var themeBtn = document.getElementById('themeBtn');
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function labelTheme() { themeBtn.textContent = isDark() ? 'Modo claro' : 'Modo oscuro'; }
+  var savedTheme = store.get('sermon-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  labelTheme();
+  themeBtn.onclick = function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next); store.set('sermon-theme', next); labelTheme();
+  };
+
+  /* ----- keep screen awake ----- */
+  var lock = null;
+  function wake() {
+    if (!('wakeLock' in navigator) || lock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      lock = l; l.addEventListener('release', function () { lock = null; });
+    }).catch(function () {});
+  }
+  document.addEventListener('click', wake, { passive: true });
+  document.addEventListener('touchstart', wake, { passive: true });
+  document.addEventListener('visibilitychange', wake);
+  wake();
+
+  /* ----- timer ----- */
+  var timerBtn = document.getElementById('timer');
+  var started = null, elapsed = 0, tick = null;
+  function fmt(ms) {
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    return m + ':' + String(s % 60).padStart(2, '0');
+  }
+  function render() { timerBtn.textContent = fmt(elapsed + (started ? Date.now() - started : 0)); }
+  timerBtn.onclick = function () {
+    if (started) { elapsed += Date.now() - started; started = null; clearInterval(tick); timerBtn.classList.remove('running'); }
+    else { started = Date.now(); tick = setInterval(render, 500); timerBtn.classList.add('running'); }
+    render();
+  };
+  document.getElementById('resetTimer').onclick = function () {
+    started = null; elapsed = 0; clearInterval(tick); timerBtn.classList.remove('running'); render();
+  };
+
+  /* ----- section sheet ----- */
+  var sheet = document.getElementById('sheet');
+  var menuBtn = document.getElementById('menuBtn');
+  function openSheet() { sheet.hidden = false; markHere(); var h = sheet.querySelector('a.here') || sheet.querySelector('a'); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); }
+  function closeSheet() { sheet.hidden = true; menuBtn.focus({ preventScroll: true }); }
+  menuBtn.onclick = openSheet;
+  document.getElementById('closeSheet').onclick = closeSheet;
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  sheet.querySelectorAll('#toc a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var t = document.querySelector(a.getAttribute('href'));
+      sheet.hidden = true;
+      if (t) {
+        var y = t.getBoundingClientRect().top + window.scrollY - document.getElementById('bar').offsetHeight - 6;
+        window.scrollTo({ top: y });
+      }
+    });
+  });
+
+  /* ----- current section + progress ----- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+  var nowLabel = document.getElementById('nowLabel');
+  var prog = document.getElementById('prog');
+  var current = null;
+  function currentSection() {
+    var line = document.getElementById('bar').offsetHeight + 40, c = null;
+    sections.forEach(function (s) { if (s.getBoundingClientRect().top <= line) c = s; });
+    return c;
+  }
+  function markHere() {
+    sheet.querySelectorAll('#toc a').forEach(function (a) {
+      a.classList.toggle('here', current && a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  function onScroll() {
+    current = currentSection();
+    nowLabel.textContent = current ? current.getAttribute('data-label') : 'Secciones';
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>
