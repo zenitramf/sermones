@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Mandato de Dios a regocijarse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Layout: one reading column for a phone held at the pulpit; sticky tool bar on top, scripture set apart as olive-inked blocks */
+:root {
+  --bg: #f6f1e4;          /* sun-bleached sand */
+  --surface: #ece4cf;     /* scripture block ground */
+  --ink: #2a2a20;
+  --muted: #6b6852;
+  --olive: #4f6a45;       /* olive-tree green from the sketch */
+  --date: #a46a12;        /* Jericho date-palm gold */
+  --line: #d6cbb0;
+  --bar: rgba(246,241,228,.94);
+
+  --font-display: "Alegreya", Georgia, "Times New Roman", serif;
+  --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+
+  --size: 20px;           /* reader-adjustable base size */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
+    --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
+  --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 72px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--size);
+  line-height: 1.55;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 10; background: var(--bar);
+}
+
+/* ---------- top bar ---------- */
+.bar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5;
+  background: var(--bar);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--line);
+}
+.bar-inner {
+  display: flex; align-items: center; gap: 8px;
+  padding-block: 8px;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+  max-width: 760px; margin: 0 auto;
+}
+.btn {
+  font: 500 16px/1 var(--font-body);
+  color: var(--ink); background: transparent;
+  border: 1px solid var(--line); border-radius: 10px;
+  min-height: 44px; min-width: 44px; padding: 0 12px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.btn:active { background: var(--surface); }
+.btn:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+.btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.menu-btn { flex: 1 1 auto; min-width: 0; justify-content: flex-start; }
+.menu-btn .now { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.timer { font-variant-numeric: tabular-nums; min-width: 72px; }
+.timer.running { color: var(--olive); border-color: var(--olive); }
+.progress { height: 3px; background: transparent; }
+.progress span { display: block; height: 100%; width: 0; background: var(--date); }
+
+/* ---------- section sheet ---------- */
+.sheet {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgba(0,0,0,.45);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.sheet-panel {
+  background: var(--bg); color: var(--ink);
+  width: 100%; max-width: 560px; max-height: 85vh; overflow-y: auto;
+  border-radius: 18px 18px 0 0;
+  padding-block: 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet h2 { font: 700 13px/1 var(--font-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 8px 4px 10px; }
+.sheet ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.sheet a {
+  display: flex; align-items: baseline; gap: 10px;
+  padding: 12px 10px; border-radius: 10px;
+  color: var(--ink); text-decoration: none; font-size: 18px;
+}
+.sheet a:active, .sheet a:focus-visible { background: var(--surface); outline: none; }
+.sheet a.sub { padding-left: 36px; font-size: 16px; color: var(--muted); }
+.sheet a .n { font-family: var(--font-display); font-weight: 700; color: var(--date); min-width: 16px; }
+.sheet a.here { background: var(--surface); }
+.sheet-tools { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.sheet-tools .btn { flex: 1 1 140px; }
+
+/* ---------- content ---------- */
+main {
+  max-width: 680px; margin: 0 auto;
+  padding-block: 0 40vh;
+  padding-left: max(18px, env(safe-area-inset-left, 0px));
+  padding-right: max(18px, env(safe-area-inset-right, 0px));
+}
+.hero { margin: 0 calc(-1 * max(18px, env(safe-area-inset-left, 0px))); }
+.hero img { display: block; width: 100%; max-width: 100%; aspect-ratio: 16 / 8; object-fit: cover; }
+@media (min-width: 720px) { .hero { margin: 16px 0 0; } .hero img { border-radius: 12px; } }
+
+header.title { padding-block: 22px 8px; }
+.eyebrow { font: 700 13px/1.2 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--olive); }
+h1 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 2em; line-height: 1.1; margin: 8px 0 6px; text-wrap: balance;
+}
+.en { font-family: var(--font-display); font-style: italic; color: var(--muted); font-size: .9em; margin: 0; }
+
+section { padding-block: 10px; }
+h2 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: 1.45em; line-height: 1.15; margin: 1.4em 0 .5em; text-wrap: balance;
+  display: flex; align-items: baseline; gap: .45em;
+}
+h2 .num {
+  font-size: .8em; color: var(--date);
+  border: 2px solid var(--date); border-radius: 999px;
+  width: 1.5em; height: 1.5em; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  line-height: 1; transform: translateY(-.1em);
+}
+h3 {
+  font: 700 .72em/1.2 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--olive); margin: 2em 0 .6em;
+}
+p { margin: 0 0 .7em; }
+strong { font-weight: 700; }
+
+/* key statements */
+.statement {
+  font-family: var(--font-display); font-size: 1.2em; line-height: 1.35;
+  margin: .2em 0 .6em;
+}
+.statement.q { color: var(--olive); font-style: italic; }
+
+/* questions inside the notes */
+.ask { color: var(--olive); font-weight: 500; }
+
+/* scripture */
+.scripture {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 14px 16px 12px;
+  margin: .4em 0 1em;
+  font-family: var(--font-display);
+  font-size: 1.05em; line-height: 1.5;
+}
+.scripture .ref {
+  display: block;
+  font: 700 .68em/1.2 var(--font-body); letter-spacing: .12em; text-transform: uppercase;
+  color: var(--date); margin-bottom: 6px;
+}
+.scripture p { margin: 0 0 .35em; }
+.scripture p:last-child { margin-bottom: 0; }
+.scripture sup { font: 700 .62em/1 var(--font-body); color: var(--olive); margin-right: 3px; vertical-align: .45em; }
+
+/* illustrations: something the preacher tells, not reads */
+.illus {
+  border: 1.5px dashed var(--date);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: .4em 0 1em;
+}
+.illus .tag {
+  display: inline-block; font: 700 .66em/1 var(--font-body); letter-spacing: .14em; text-transform: uppercase;
+  color: var(--bg); background: var(--date); border-radius: 6px; padding: 5px 8px; margin-bottom: 8px;
+}
+.illus p { margin: 0; }
+
+ul.pts { margin: 0 0 .8em; padding-left: 1.1em; }
+ul.pts li { margin-bottom: .45em; padding-left: .2em; }
+ul.pts li::marker { color: var(--date); }
+ul.pts ul { margin: .45em 0 0; padding-left: 1.1em; }
+ul.pts ul li::marker { color: var(--olive); }
+ul.pts li.nest { list-style: none; }
+
+hr.div { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0 .4em; }
+
+.end { text-align: center; color: var(--muted); font-family: var(--font-display); font-style: italic; margin-top: 2em; }
+
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <button class="btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="sheet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span class="now" id="nowLabel">Secciones</span>
+    </button>
+    <button class="btn" id="smaller" type="button" aria-label="Letra más pequeña">A−</button>
+    <button class="btn" id="bigger" type="button" aria-label="Letra más grande">A+</button>
+    <button class="btn timer" id="timer" type="button" aria-label="Reloj: tocar para iniciar o pausar">0:00</button>
+  </div>
+  <div class="progress"><span id="prog"></span></div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Secciones del sermón" hidden>
+  <div class="sheet-panel">
+    <h2>Ir a</h2>
+    <ol id="toc">
+      <li><a href="#texto-primario">Texto Primario</a></li>
+      <li><a href="#declaracion">Declaración</a></li>
+      <li><a href="#telos-proposicion">Telos (Proposición)</a></li>
+      <li><a href="#introduccion">Introducción</a></li>
+      <li><a href="#transicion">Transición</a></li>
+      <li><a href="#el-regocijo-continuo"><span class="n">1</span>El Regocijo CONTiNUO</a></li>
+      <li><a href="#el-regocijo-reiterado"><span class="n">2</span>El REGOCIJO REITERADO</a></li>
+      <li><a href="#conclusion">Conclusión</a></li>
+    </ol>
+    <div class="sheet-tools">
+      <button class="btn" id="themeBtn" type="button">Modo oscuro</button>
+      <button class="btn" id="resetTimer" type="button">Reiniciar reloj</button>
+      <button class="btn" id="closeSheet" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  
+
+  <header class="title">
+    <div class="eyebrow">15 de noviembre de 2026 · Filipenses 4:4</div>
+    <h1>El Mandato de Dios a regocijarse</h1>
+    <p class="en">God’s Command to Rejoice</p>
+  </header>
+
+<section id="texto-primario" data-label="Texto Primario">
+<h3>Texto Primario</h3>
+<div class="scripture">
+<span class="ref">Filipenses 4:4</span>
+<p><sup>4</sup>Regocijaos en el Señor siempre. Otra vez digo: ¡Regocijaos!</p>
+</div>
+</section>
+<section id="declaracion" data-label="Declaración">
+<h3>Declaración</h3>
+<p class="statement">Dios nos manda regocijarnos. ¡Qué gran bendición!</p>
+</section>
+<section id="telos-proposicion" data-label="Telos (Proposición)">
+<h3>Telos (Proposición)</h3>
+<p class="statement q">¿Estamos regocijando continuamente en el Señor?</p>
+</section>
+<section id="introduccion" data-label="Introducción">
+<h2>Introducción</h2>
+<ul class="pts">
+<li>Imagínense una ciudad llenos de religión, llenos de superstición, llenos de dureza de corazón (<span class="ask">¿suena familiar?</span>)
+</li>
+<li>Pablo entro en Filipo y vio esta misma situación en la ciudad
+</li>
+<li>Pablo y Silas proclamaron las buenas nuevas en Filipo y causaron en la ciudad un gran revuelvo
+<ul>
+<li>Con el gran poder del Evangelio, también vino gran oposición.
+</li>
+<li>Pablo y Silas fueron azotados y encarcelados
+</li>
+</ul>
+</li>
+<li>Años después, Pablo, una vez más encarcelado por su fe en Cristo, escribe esta carta tierna a la iglesia en Filipo, para acordarles que ellos son triunfantes in Cristo Jesús
+</li>
+<li>Pablo usa su ejemplo de fe en Cristo, y exhorta a la iglesia que imiten su ejemplo
+</li>
+</ul>
+<div class="scripture">
+<span class="ref">Filipenses 1:21</span>
+<p><sup>21</sup>Porque para mí el vivir es Cristo, y el morir es ganancia.</p>
+</div>
+<div class="scripture">
+<span class="ref">Filipenses 3:17</span>
+<p><sup>17</sup>Hermanos, sed imitadores de mí, y mirad a los que así se conducen según el ejemplo que tenéis en nosotros.</p>
+</div>
+<ul class="pts">
+<li>En este tiempo tan turbulente, Pablo siendo un prisionero de Neron, unos de los perseguidores más fervientes del cristianismo en ese tiempo, demuestra el gozo que hay sirviendo al Señor. Piensa en esto,
+<ul>
+<li>Si alguien tenía razón de no estar gozoso, era Pablo. Encarcelado en tiempos cuando siendo un cristiano significaba una muerte segura
+</li>
+<li>Pero Pablo no dejó que las circunstancias afectaran el gozo con el que servía.
+</li>
+</ul>
+</li>
+</ul>
+</section>
+<section id="transicion" data-label="Transición">
+<h3>Transición</h3>
+<p>Veremos dos instrucciones que Pablo dio a los Filipenses acerca del regocijo y cómo podemos poner en práctica estas mismas instrucciones en nuestras vidas.</p>
+</section>
+<section id="el-regocijo-continuo" data-label="1 · El Regocijo CONTiNUO">
+<h2><span class="num">1</span>El Regocijo CONTiNUO</h2>
+<p>Veremos la primera parte del v.4</p>
+<div class="scripture">
+<p>Regocijaos en el Señor siempre</p>
+</div>
+<ul class="pts">
+<li>Pablo exhorta a la iglesia en Filipo a regocijarse en el Señor
+</li>
+<li>Noten que dice en el principio de este versículo: <em>siempre</em>.
+<ul>
+<li>La palabra siempre significa algo continuo en pasado, presente, y futuro.
+</li>
+<li>Nuestro gozo no debe cesar en tribulaciones, nuestro gozo no debe cesar en tiempos difíciles, debemos siempre ser gozosos
+</li>
+</ul>
+</li>
+<li>El tiempo alrededor del año <em>60 d.C.</em> (después de Cristo), era un tiempo muy turbulenta para la iglesia
+<ul>
+<li>Cristianos fueron azotados como Pablo y Silo
+</li>
+<li>Había cristianos a los que prendieron fuego como antorchas por Neron, imperador de Roma
+</li>
+<li>Cristianos torturados, encarcelados, ejecutados por los Romanos y por los Judíos (Estefan)
+</li>
+</ul>
+</li>
+<li>Los tiempos tal vez no están difíciles como en los días antiguos pero tu gozo no depende en las circunstancias de tu vida.
+</li>
+<li><span class="ask">¿Pero en quien debemos regocijarnos?</span> <strong>¡En el Señor!</strong>
+<ul>
+<li>Piensa como empezó la iglesia en Filipo:
+<ul>
+<li>Una mujer rica y su casa convertida a Cristo. Lydia fue una mujer que decidió seguir a Cristo, aunque arriesgaba su comodidad.
+</li>
+<li>Una muchacha con espíritu de adivinación, librada de la esclavitud de demonios. <strong><em>Como alguien librado de las cadenas de la adicción</em></strong>
+</li>
+<li>Un carcelero, de seguro un hombre duro, sin compasión, vino temblando a Pablo y Silas. Después su familia creyó. <strong><em>Pablo y Silo cantaban a medianoche, estaban gozosos en medio de una situación horrible. </em></strong>
+</li>
+<li>Tal vez unos prisioneros convertidos a Cristo esa misma noche
+</li>
+</ul>
+</li>
+<li><strong>¡Todas sus vidas cambiadas por la gracia de Jesucristo!</strong>
+</li>
+<li>Su gozo estaba basado en el gozo de su salvación.
+</li>
+</ul>
+</li>
+</ul>
+<div class="scripture">
+<span class="ref">Salmo 126:3</span>
+<p><sup>3</sup>Grandes cosas ha hecho Jehová con nosotros; Estaremos alegres.</p>
+</div>
+<ul class="pts">
+<li>Tiempos difíciles nos causa angustias, tristeza, preocupaciones, pero todo esto viene de la carne. Tu gozo es un fruto que viene del Espíritu Santo. El Espíritu Santo te da el poder para estar gozoso en cualquier circunstancia.
+</li>
+</ul>
+<div class="scripture">
+<span class="ref">Gálatas 5:22-23</span>
+<p><sup>22</sup>Mas el fruto del Espíritu es amor, <strong>gozo</strong>, paz, paciencia, benignidad, bondad, fe,</p>
+<p><sup>23</sup>mansedumbre, templanza; contra tales cosas no hay ley.</p>
+</div>
+<ul class="pts">
+<li><span class="ask">¿No tienes gozo en tu vida?</span> Tal vez sea porque no estás dejando que el Espíritu Santo obre en ti.
+<ul>
+<li>El gozo es triunfante, pero debemos asegurarnos de que no estamos dejando que problemitas roben nuestro gozo
+</li>
+</ul>
+</li>
+</ul>
+<div class="scripture">
+<span class="ref">Filipenses 4:2-3</span>
+<p><sup>2</sup>Ruego a <strong>Evodia y a Síntique</strong>, que sean de un mismo sentir en el Señor.</p>
+<p><sup>3</sup>Asimismo te ruego también a ti, compañero fiel, <strong>que ayudes a éstas</strong> <strong>que combatieron juntamente conmigo en el evangelio</strong>, con Clemente también y los demás colaboradores míos, cuyos nombres están en el libro de la vida.</p>
+</div>
+<ul class="pts">
+<li>Aquí estaban dos mujeres, que antes habían <strong>combatido (laborado)</strong> juntamente con Pablo. En otro tiempo estuvieron unidas, pero permitieron que sus desacuerdos las separaran.
+</li>
+<li>En tiempo de labor, de seguro estaban gozosas. Pero cuando la labor cesó, tal vez aflojaron su agarre del arado, empezaron a enfocarse en las diferencias en vez de lo que las unía
+</li>
+<li><strong>Cuando pierdes tu enfoque in Cristo, pierdes el gozo de tu servicio, pierdes el gozo de tu salvación.</strong>
+</li>
+<li>Busca a Dios, acuérdate de todo lo que Él ha hecho para usted.
+</li>
+</ul>
+</section>
+<section id="el-regocijo-reiterado" data-label="2 · El REGOCIJO REITERADO">
+<h2><span class="num">2</span>El REGOCIJO REITERADO</h2>
+<p>Veremos la segunda parte del v.4</p>
+<div class="scripture">
+<p>Otra vez digo: ¡Regocijaos!</p>
+</div>
+<ul class="pts">
+<li>Aquí Pablo está mandando a los creyentes en Filipo que siempre estén regocijando en lo que el Señor ha hecho para ellos. Este mismo mandamiento es para nosotros.
+</li>
+<li><span class="ask">¿Hay algún problema en tu vida?</span> <span class="ask">¿Tienes cargas?</span> Recuerda la bondad de Dios
+</li>
+<li>El gozo va de la mano con la oración y la gratitud
+</li>
+</ul>
+<div class="scripture">
+<span class="ref">1 Tesalonicenses 5:16-18</span>
+<p><sup>16</sup><strong>Estad siempre gozosos</strong>.</p>
+<p><sup>17</sup><strong>Orad sin cesar</strong>.</p>
+<p><sup>18</sup><strong>Dad gracias en todo</strong>, porque esta es la voluntad de Dios para con vosotros en Cristo Jesús.</p>
+</div>
+<ul class="pts">
+<li>Es fácil olvidarnos, Es fácil desviarnos, Es fácil perder nuestro gozo
+</li>
+<li>Un día podemos estar contentos y alegres, y el próximo día todo va mal, tenemos caras largas, no queremos hablar con nadie
+</li>
+<li>Esos días debemos repetir y obedecer el mandamiento de Dios - ¡Regocijaos!
+</li>
+<li><span class="ask">¿Necesitas versículos?</span> Aquí están…
+</li>
+</ul>
+<div class="scripture">
+<span class="ref">Salmo 103:2</span>
+<p><sup>2</sup>Bendice, alma mía, a Jehová, Y no olvides ninguno de sus beneficios.</p>
+</div>
+<div class="scripture">
+<span class="ref">Salmo 104:34</span>
+<p><sup>34</sup>Dulce será mi meditación en él; Yo me regocijaré en Jehová.</p>
+</div>
+<div class="scripture">
+<span class="ref">Salmo 35:9</span>
+<p><sup>9</sup>Entonces mi alma se alegrará en Jehová; Se regocijará en su salvación.</p>
+</div>
+<div class="scripture">
+<span class="ref">Salmo 51:12</span>
+<p><sup>12</sup>Vuélveme el gozo de tu salvación, Y espíritu noble me sustente.</p>
+</div>
+<div class="scripture">
+<span class="ref">Habacuc 3:18</span>
+<p><sup>18</sup>Con todo, yo me alegraré en Jehová, Y me gozaré en el Dios de mi salvación.</p>
+</div>
+<div class="scripture">
+<span class="ref">Salmo 126:3</span>
+<p><sup>3</sup>Grandes cosas ha hecho Jehová con nosotros; Estaremos alegres.</p>
+</div>
+<div class="scripture">
+<span class="ref">Salmo 146:1</span>
+<p><sup>1</sup>Alaba, oh alma mía, a Jehová.</p>
+</div>
+<div class="scripture">
+<span class="ref">Salmo 66:1</span>
+<p><sup>1</sup>Aclamad a Dios con alegría, toda la tierra.</p>
+</div>
+<div class="scripture">
+<span class="ref">Salmo 68:19</span>
+<p><sup>19</sup>Bendito el Señor; cada día nos colma de beneficios El Dios de nuestra salvación. Selah</p>
+</div>
+</section>
+<section id="conclusion" data-label="Conclusión">
+<h2>Conclusión</h2>
+<p>Como cualquier otro mandamiento, Dios no solo nos da el mandamiento, sino también las herramientas y el Espíritu Santo para cumplir lo que solo se puede lograr en el Espíritu.</p>
+<p>Los cristianos deben ser las personas más gozosas. Si el gozo no está presente en tu vida, no es por falta de bendiciones.</p>
+<p>Repite todo lo que Dios ha hecho, da gracias en todo, enfócate en Cristo, pide ayuda al Espíritu Santo y Él te dará el fruto del gozo en tu vida.</p>
+</section>
+
+  <p class="end">Fin · Invitación</p>
+</main>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ----- font size ----- */
+  var size = parseInt(store.get('sermon-size'), 10) || 20;
+  function applySize() { root.style.setProperty('--size', size + 'px'); store.set('sermon-size', size); }
+  applySize();
+  document.getElementById('smaller').onclick = function () { size = Math.max(15, size - 2); applySize(); };
+  document.getElementById('bigger').onclick = function () { size = Math.min(34, size + 2); applySize(); };
+
+  /* ----- theme ----- */
+  var themeBtn = document.getElementById('themeBtn');
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function labelTheme() { themeBtn.textContent = isDark() ? 'Modo claro' : 'Modo oscuro'; }
+  var savedTheme = store.get('sermon-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  labelTheme();
+  themeBtn.onclick = function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next); store.set('sermon-theme', next); labelTheme();
+  };
+
+  /* ----- keep screen awake ----- */
+  var lock = null;
+  function wake() {
+    if (!('wakeLock' in navigator) || lock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      lock = l; l.addEventListener('release', function () { lock = null; });
+    }).catch(function () {});
+  }
+  document.addEventListener('click', wake, { passive: true });
+  document.addEventListener('touchstart', wake, { passive: true });
+  document.addEventListener('visibilitychange', wake);
+  wake();
+
+  /* ----- timer ----- */
+  var timerBtn = document.getElementById('timer');
+  var started = null, elapsed = 0, tick = null;
+  function fmt(ms) {
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    return m + ':' + String(s % 60).padStart(2, '0');
+  }
+  function render() { timerBtn.textContent = fmt(elapsed + (started ? Date.now() - started : 0)); }
+  timerBtn.onclick = function () {
+    if (started) { elapsed += Date.now() - started; started = null; clearInterval(tick); timerBtn.classList.remove('running'); }
+    else { started = Date.now(); tick = setInterval(render, 500); timerBtn.classList.add('running'); }
+    render();
+  };
+  document.getElementById('resetTimer').onclick = function () {
+    started = null; elapsed = 0; clearInterval(tick); timerBtn.classList.remove('running'); render();
+  };
+
+  /* ----- section sheet ----- */
+  var sheet = document.getElementById('sheet');
+  var menuBtn = document.getElementById('menuBtn');
+  function openSheet() { sheet.hidden = false; markHere(); var h = sheet.querySelector('a.here') || sheet.querySelector('a'); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); }
+  function closeSheet() { sheet.hidden = true; menuBtn.focus({ preventScroll: true }); }
+  menuBtn.onclick = openSheet;
+  document.getElementById('closeSheet').onclick = closeSheet;
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  sheet.querySelectorAll('#toc a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var t = document.querySelector(a.getAttribute('href'));
+      sheet.hidden = true;
+      if (t) {
+        var y = t.getBoundingClientRect().top + window.scrollY - document.getElementById('bar').offsetHeight - 6;
+        window.scrollTo({ top: y });
+      }
+    });
+  });
+
+  /* ----- current section + progress ----- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+  var nowLabel = document.getElementById('nowLabel');
+  var prog = document.getElementById('prog');
+  var current = null;
+  function currentSection() {
+    var line = document.getElementById('bar').offsetHeight + 40, c = null;
+    sections.forEach(function (s) { if (s.getBoundingClientRect().top <= line) c = s; });
+    return c;
+  }
+  function markHere() {
+    sheet.querySelectorAll('#toc a').forEach(function (a) {
+      a.classList.toggle('here', current && a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  function onScroll() {
+    current = currentSection();
+    nowLabel.textContent = current ? current.getAttribute('data-label') : 'Secciones';
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
+</script>
+</body>
+</html>
