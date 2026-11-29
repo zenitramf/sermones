@@ -114,4 +114,35 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
   onScroll();
+
+  /* ----- "where I left off": tap a line to mark it (one marker; tap it again to clear) ----- */
+  var main = document.querySelector('main');
+  var gotoMark = document.getElementById('gotoMark');
+  var markable = Array.prototype.slice.call(main.querySelectorAll('section p, section li'));
+  var markKey = 'sermon-mark:' + location.pathname;
+  var marked = null;
+  function snippet(el) { return el.textContent.replace(/\s+/g, ' ').trim().slice(0, 40); }
+  function setMark(el) {
+    if (marked) marked.classList.remove('mark');
+    marked = el;
+    if (el) { el.classList.add('mark'); store.set(markKey, JSON.stringify({ i: markable.indexOf(el), t: snippet(el) })); }
+    else { try { localStorage.removeItem(markKey); } catch (e) {} }
+    if (gotoMark) gotoMark.hidden = !el;
+  }
+  main.addEventListener('click', function (e) {
+    if (e.target.closest('a, button')) return;
+    if (window.getSelection && String(window.getSelection())) return;   /* selecting text, not marking */
+    var el = e.target.closest('section p, section li');
+    if (!el || markable.indexOf(el) < 0) return;
+    setMark(el === marked ? null : el);
+  });
+  try {
+    var saved = JSON.parse(store.get(markKey) || 'null');
+    var el = saved && markable[saved.i];
+    if (el && snippet(el) === saved.t) setMark(el); else if (saved) setMark(null);   /* page changed since: drop it */
+  } catch (e) { setMark(null); }
+  if (gotoMark) gotoMark.onclick = function () {
+    sheet.hidden = true;
+    if (marked) window.scrollTo({ top: marked.getBoundingClientRect().top + window.scrollY - window.innerHeight * 0.3 });
+  };
 })();

@@ -14,7 +14,7 @@ Paths here are relative to the root of this repository (the folder that contains
 - **The sermon body** is written by a GitHub Copilot CLI agent: model `mai-code-2`, reasoning effort `high`, following [build-agent.md](build-agent.md). The build script starts it in a scratch folder with only the notes and those instructions, and it can only write `content.html` (no shell commands).
 - **Everything else** comes from the script: the shell from [template.html](template.html), the title and date line from the notes, the menu from the agent's sections, and the image.
 - **The check** compares the agent's output with the notes word for word, in both directions and in order. If anything was dropped, reworded, moved or added, the agent gets one more try with the list of problems. If it still fails, nothing is written.
-- **The shell is shared.** Every page links to `assets/sermon.css` (styles, the Alegreya fonts in `assets/fonts/`) and `assets/sermon.js` (timer that starts when the page opens, menu, text size, dark mode, screen wake lock). `sw.js` keeps opened pages working offline. Images are files in `img/<date>.jpg`.
+- **The shell is shared.** Every page links to `assets/sermon.css` (styles, the Alegreya fonts in `assets/fonts/`) and `assets/sermon.js` (timer that starts when the page opens, menu, text size, dark mode, screen wake lock, tap a line to mark where you left off with "Ir a donde quedé" in the menu). `sw.js` keeps opened pages working offline. Images are files in `img/<date>.jpg`.
 
 ## Where things are
 

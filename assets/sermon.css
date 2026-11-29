@@ -18,6 +18,7 @@
   --date: #a46a12;        /* Jericho date-palm gold */
   --line: #d6cbb0;
   --bar: rgba(246,241,228,.94);
+  --mark: rgba(164,106,18,.13);   /* "where I left off" tint */
 
   --font-display: "Alegreya", Georgia, "Times New Roman", serif;
   --font-body: "Alegreya Sans", "Segoe UI", system-ui, sans-serif;
@@ -27,13 +28,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
-    --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94);
+    --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94); --mark: rgba(226,165,74,.16);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
-  --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94);
+  --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94); --mark: rgba(226,165,74,.16);
   color-scheme: dark;
 }
 
@@ -204,6 +205,21 @@ ol.pts li::marker { font-family: var(--font-display); font-weight: 700; }
 .pts ul, .pts ol { margin: .45em 0 0; padding-left: 1.1em; }
 .pts ul li::marker, .pts ol li::marker { color: var(--olive); }
 .pts li.nest { list-style: none; }
+
+/* "where I left off": one tapped line, soft gold tint + thin gold bar, no layout shift */
+main section p, main section li { -webkit-tap-highlight-color: transparent; }
+.mark {
+  position: relative; border-radius: 2px;
+  background: var(--mark);
+  box-shadow: -6px 0 0 var(--mark), 6px 0 0 var(--mark);
+}
+.mark::before {
+  content: ""; position: absolute; left: -10px; top: 0; bottom: 0; width: 3px;
+  border-radius: 2px; background: var(--date);
+}
+@media (prefers-reduced-motion: no-preference) {
+  main section p, main section li { transition: background-color .2s, box-shadow .2s; }
+}
 
 hr.div { border: 0; border-top: 1px solid var(--line); margin: 1.6em 0 .4em; }
 
