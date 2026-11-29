@@ -1,0 +1,117 @@
+/* Shared script for every sermon page and the index. Edit here; pages link to this file. */
+(function () {
+  var root = document.documentElement;
+  var store = {
+    get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
+
+  /* ----- offline: cache pages, styles and fonts once they have been opened ----- */
+  if ('serviceWorker' in navigator && location.protocol === 'https:') {
+    var swUrl = new URL('../sw.js', document.currentScript ? document.currentScript.src : location.href);
+    navigator.serviceWorker.register(swUrl.href).catch(function () {});
+  }
+
+  var savedTheme = store.get('sermon-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+
+  /* The index page has no pulpit tools. */
+  if (!document.getElementById('bar')) return;
+
+  /* ----- font size ----- */
+  var size = parseInt(store.get('sermon-size'), 10) || 20;
+  function applySize() { root.style.setProperty('--size', size + 'px'); store.set('sermon-size', size); }
+  applySize();
+  document.getElementById('smaller').onclick = function () { size = Math.max(15, size - 2); applySize(); };
+  document.getElementById('bigger').onclick = function () { size = Math.min(34, size + 2); applySize(); };
+
+  /* ----- theme ----- */
+  var themeBtn = document.getElementById('themeBtn');
+  function isDark() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t === 'dark';
+    return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function labelTheme() { themeBtn.textContent = isDark() ? 'Modo claro' : 'Modo oscuro'; }
+  labelTheme();
+  themeBtn.onclick = function () {
+    var next = isDark() ? 'light' : 'dark';
+    root.setAttribute('data-theme', next); store.set('sermon-theme', next); labelTheme();
+  };
+
+  /* ----- keep screen awake ----- */
+  var lock = null;
+  function wake() {
+    if (!('wakeLock' in navigator) || lock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function (l) {
+      lock = l; l.addEventListener('release', function () { lock = null; });
+    }).catch(function () {});
+  }
+  document.addEventListener('click', wake, { passive: true });
+  document.addEventListener('touchstart', wake, { passive: true });
+  document.addEventListener('visibilitychange', wake);
+  wake();
+
+  /* ----- timer ----- */
+  var timerBtn = document.getElementById('timer');
+  var started = null, elapsed = 0, tick = null;
+  function fmt(ms) {
+    var s = Math.floor(ms / 1000), m = Math.floor(s / 60);
+    return m + ':' + String(s % 60).padStart(2, '0');
+  }
+  function render() { timerBtn.textContent = fmt(elapsed + (started ? Date.now() - started : 0)); }
+  function startTimer() { started = Date.now(); tick = setInterval(render, 500); timerBtn.classList.add('running'); render(); }
+  function pauseTimer() { elapsed += Date.now() - started; started = null; clearInterval(tick); timerBtn.classList.remove('running'); render(); }
+  timerBtn.onclick = function () { if (started) pauseTimer(); else startTimer(); };
+  /* Reset goes back to 0:00 and keeps running if it was running. */
+  document.getElementById('resetTimer').onclick = function () {
+    elapsed = 0; if (started) started = Date.now(); render();
+  };
+  startTimer();   /* the clock starts as soon as the page opens */
+
+  /* ----- section sheet ----- */
+  var sheet = document.getElementById('sheet');
+  var menuBtn = document.getElementById('menuBtn');
+  function openSheet() { sheet.hidden = false; markHere(); var h = sheet.querySelector('a.here') || sheet.querySelector('a'); h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'center' }); }
+  function closeSheet() { sheet.hidden = true; menuBtn.focus({ preventScroll: true }); }
+  menuBtn.onclick = openSheet;
+  document.getElementById('closeSheet').onclick = closeSheet;
+  sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !sheet.hidden) closeSheet(); });
+  sheet.querySelectorAll('#toc a').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      var t = document.querySelector(a.getAttribute('href'));
+      sheet.hidden = true;
+      if (t) {
+        var y = t.getBoundingClientRect().top + window.scrollY - document.getElementById('bar').offsetHeight - 6;
+        window.scrollTo({ top: y });
+      }
+    });
+  });
+
+  /* ----- current section + progress ----- */
+  var sections = Array.prototype.slice.call(document.querySelectorAll('main section'));
+  var nowLabel = document.getElementById('nowLabel');
+  var prog = document.getElementById('prog');
+  var current = null;
+  function currentSection() {
+    var line = document.getElementById('bar').offsetHeight + 40, c = null;
+    sections.forEach(function (s) { if (s.getBoundingClientRect().top <= line) c = s; });
+    return c;
+  }
+  function markHere() {
+    sheet.querySelectorAll('#toc a').forEach(function (a) {
+      a.classList.toggle('here', current && a.getAttribute('href') === '#' + current.id);
+    });
+  }
+  function onScroll() {
+    current = currentSection();
+    nowLabel.textContent = current ? current.getAttribute('data-label') : 'Secciones';
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    prog.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+})();
