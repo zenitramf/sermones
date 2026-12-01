@@ -1,2 +1,3 @@
 # Local path to the Obsidian vault, if not /home/exedev/vaults/Sermons (kept private)
 sermon-root.local.txt
+__pycache__/
