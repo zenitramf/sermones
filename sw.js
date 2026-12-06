@@ -1,7 +1,7 @@
 /* Offline support for the pulpit. Pages: try the network first (so edits show up), fall back to the
    saved copy after 3 s or when offline. Styles, script, fonts, images: serve the saved copy right away
    and refresh it in the background. Bump VERSION to drop everything saved before. */
-var VERSION = 'v2';
+var VERSION = 'v3';
 var CACHE = 'sermones-' + VERSION;
 var SHELL = [
   './',

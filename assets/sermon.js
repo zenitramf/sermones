@@ -39,19 +39,6 @@
     root.setAttribute('data-theme', next); store.set('sermon-theme', next); labelTheme();
   };
 
-  /* ----- keep screen awake ----- */
-  var lock = null;
-  function wake() {
-    if (!('wakeLock' in navigator) || lock || document.visibilityState !== 'visible') return;
-    navigator.wakeLock.request('screen').then(function (l) {
-      lock = l; l.addEventListener('release', function () { lock = null; });
-    }).catch(function () {});
-  }
-  document.addEventListener('click', wake, { passive: true });
-  document.addEventListener('touchstart', wake, { passive: true });
-  document.addEventListener('visibilitychange', wake);
-  wake();
-
   /* ----- timer ----- */
   var timerBtn = document.getElementById('timer');
   var started = null, elapsed = 0, tick = null;
@@ -60,13 +47,46 @@
     return m + ':' + String(s % 60).padStart(2, '0');
   }
   function render() { timerBtn.textContent = fmt(elapsed + (started ? Date.now() - started : 0)); }
-  function startTimer() { started = Date.now(); tick = setInterval(render, 500); timerBtn.classList.add('running'); render(); }
-  function pauseTimer() { elapsed += Date.now() - started; started = null; clearInterval(tick); timerBtn.classList.remove('running'); render(); }
+  function startTimer() { started = Date.now(); tick = setInterval(render, 500); timerBtn.classList.add('running'); render(); wake(); }
+  function pauseTimer() { elapsed += Date.now() - started; started = null; clearInterval(tick); timerBtn.classList.remove('running'); render(); sleep(); }
   timerBtn.onclick = function () { if (started) pauseTimer(); else startTimer(); };
   /* Reset goes back to 0:00 and keeps running if it was running. */
   document.getElementById('resetTimer').onclick = function () {
     elapsed = 0; if (started) started = Date.now(); render();
   };
+
+  /* ----- keep the screen on while the timer runs ----- */
+  /* The Wake Lock API where the browser grants it; otherwise a tiny silent video playing in a loop,
+     which also keeps phones from dimming. The video can only start from a tap, so every tap retries. */
+  var lock = null, asking = false, useVideo = false, video = null;
+  function awakeWanted() { return started !== null && document.visibilityState === 'visible'; }
+  function playVideo() {
+    if (!video) {
+      video = document.createElement('video');
+      video.setAttribute('playsinline', ''); video.setAttribute('muted', '');
+      video.muted = true; video.loop = true;
+      video.src = 'data:video/mp4;base64,';
+    }
+    video.play().catch(function () {});
+  }
+  function wake() {
+    if (!awakeWanted() || lock || asking) return;
+    if (useVideo || !('wakeLock' in navigator)) { useVideo = true; playVideo(); return; }
+    asking = true;
+    navigator.wakeLock.request('screen').then(function (l) {
+      asking = false; lock = l;
+      l.addEventListener('release', function () { if (lock === l) lock = null; wake(); });
+      if (!awakeWanted()) sleep();
+    }, function () { asking = false; useVideo = true; playVideo(); });
+  }
+  function sleep() {
+    if (lock) { var l = lock; lock = null; l.release().catch(function () {}); }
+    if (video) video.pause();
+  }
+  document.addEventListener('click', wake, { passive: true });
+  document.addEventListener('touchend', wake, { passive: true });
+  document.addEventListener('visibilitychange', wake);
+
   startTimer();   /* the clock starts as soon as the page opens */
 
   /* ----- section sheet ----- */
