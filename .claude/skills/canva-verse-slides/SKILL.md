@@ -27,6 +27,13 @@ Read the design (`read-design` with thumbnails and page metadata). A deck ready 
 
 - Exactly 3 slides in that order and layout: continue.
 - Slides 1 to 3 aren't that (missing, wrong order, different layout): **stop**, and describe what each of the first pages is.
+- If the prompt lists custom main-point slides that must be kept:
+  - Keep slide 1 exactly as the title slide.
+  - Slide 2 is main point 1, slide 4 is main point 2, slide 5 is main point 3. Do not change or delete them.
+  - Slide 3 is the only verse template. Do not create or duplicate the header/main-point slides.
+  - Verify slide 2 is `## Dios mora con los que le temen`, slide 4 is `## Dios da provisión a los que le temen`, slide 5 is `## Dios da libertad a los que le temen`. If any differs, **stop** and describe it.
+  - Count only verse slides for V below; H is 0 because the three main-point slides already exist.
+  - Continue to step 4, but skip deleting or duplicating slides 2, 4 or 5. Duplicate only slide 3 for the verse slides. Reorder the final deck to the sermon order in step 5.
 - More than 3 slides: if Reset is **yes**, continue and delete slides 4 and later in step 4. If Reset is **no**, **stop** with `FAIL: <design> has N slides; it should have 3 (title, header, verse). Run again with --reset to delete slides 4–N.`
 
 ## 3. Plan the slides from the notes
@@ -36,7 +43,7 @@ Read the notes from top to bottom and list the slides in order. Slide 1 stays fi
 - **Verse slides:** one slide for **each verse** in every `> Libro cap:vers` blockquote, in the order the blockquotes appear. A passage that is used twice gets slides both times.
   - Reference box: the full reference as written in the file (e.g. `Proverbios 2:1-5`), the same on every slide of that passage.
   - Verse box: the plain verse number, a space, then the text, e.g. `4 Si como a la plata la buscares, Y la escudriñares como a tesoros,`. Convert superscript numbers (⁴) to normal digits. Leave out `==highlight==`, `**bold**` and other Markdown marks.
-- **Header slides:** one for each `##` **main point** only, with the heading text (no trailing colon). These are the points the pulpit page numbers 1, 2, 3…. No header slide for Texto primario, Declaración, Telos/Proposición, Introducción, Transición, Conclusión, Invitación, Aplicación or Oración. **Never add a "Conclusión" slide.** Verses under those sections still get verse slides in their place, so the conclusion's verses go straight after the last main point's verses.
+- **Header slides:** If the prompt says custom main-point slides are already present, do not create, change or delete them. Use them as the three main-point slides in the order already in the deck, and place the verse slides relative to them. Otherwise, one for each `##` **main point** only, with the heading text (no trailing colon). These are the points the pulpit page numbers 1, 2, 3…. No header slide for Texto primario, Declaración, Telos/Proposición, Introducción, Transición, Conclusión, Invitación, Aplicación or Oración. **Never add a "Conclusión" slide.** Verses under those sections still get verse slides in their place, so the conclusion's verses go straight after the last main point's verses.
 - Quotes that aren't Scripture (e.g. Jim Elliot) get no slide. Mention them in the report.
 
 Count H header slides and V verse slides.
@@ -45,8 +52,8 @@ Count H header slides and V verse slides.
 
 `merge-designs` (`modify_existing_design`) accepts only **one operation per call**. Close any open transaction with `cancel` first.
 
-1. If Reset is yes and there are more than 3 slides: `delete_pages` for slides 4 and later.
-2. One `insert_pages` copying slide 2 (H − 1) times and slide 3 (V − 1) times in a single list, e.g. `page_numbers: [2,2,3,3,3,…]`. The templates themselves get filled too, so they count as one each. If H is 0, delete slide 2; if V is 0, delete slide 3.
+1. If Reset is yes and there are more than 3 slides: `delete_pages` for slides 4 and later. Do not do this when custom main-point slides must be kept.
+2. One `insert_pages` copying slide 3 (V − 1) times, or slide 2 (H − 1) times and slide 3 (V − 1) times in the normal template case, in a single list, e.g. `page_numbers: [3,3,3,…]` or `page_numbers: [2,2,3,3,3,…]`. The templates themselves get filled too, so they count as one each. If H is 0 and there is no custom main-point exception, delete slide 2; if V is 0, delete slide 3.
 3. The resulting order can come out shuffled. Don't trust it. You fix the order in step 5.
 
 ## 5. Fill and order (one `edit-design` call)
@@ -55,8 +62,8 @@ Open a transaction with `read-design` (`open_transaction: true`, `design_content
 
 Map pages to the plan **by their layout** (header vs. verse), not by position. Then, in a single `edit-design` call:
 
-- `replace_text` for every header title, reference and verse (operations can target locators on any page in one call).
-- `reorder_page` so the deck reads: slide 1 (title), then the plan in order.
+- `replace_text` for every reference and verse, and for header titles only in the normal template case (operations can target locators on any page in one call). Do not replace text on kept custom main-point slides.
+- `reorder_page` so the deck reads: slide 1 (title), then the plan in order. In the custom main-point case this means: title, kept custom point 1, verse slides through the first main point's section, kept custom point 2, verse slides through the second main point's section, kept custom point 3, verse slides for the third section and conclusion.
 - **Verse text size: 90 pt = `font_size: 120`.** The Canva editor shows pt, the API uses px, and 1 pt = 4/3 px. The verse box comes in at 93.3 px (70 pt), so apply `format_text` with `font_size: 120` to every verse box. These slides are projected for a congregation: never shrink text to fit. Leave the reference (~112 px) and header titles at the template's sizes.
 - On every verse slide, set the background texture group (the large `group` of three texture rects behind the text) to `update_opacity` `0.4`. The template has 0.69; 40% makes the verse easier to read.
 

@@ -67,7 +67,8 @@ def cmd_fill(a):
     prompt = (f'Read {CLAUDE_SKILL} and follow it exactly.\n\n'
               f'Design name: {a.design.strip()}\n'
               f'Notes file: {notes}\n'
-              f'Reset (delete slides 4 and later): {"yes" if a.reset else "no"}\n')
+              f'Reset (delete slides 4 and later): {"yes" if a.reset else "no"}\n' +
+              ('Custom main-point slides must be kept: slide 2 is point 1, slide 4 is point 2, slide 5 is point 3. Keep slide 1 and slide 3 as the verse template. Do not create, change or delete the custom main-point slides.\n' if a.keep_custom_points else ''))
     return run_claude(prompt, FILL_TOOLS, f'fill-{a.design.strip().replace("/", "-")}', a.timeout * 60)
 
 
@@ -79,6 +80,7 @@ def main():
     f.add_argument('--design', required=True, help='design title in the "Message Slides Spanish" folder')
     f.add_argument('--notes', required=True, help='sermon .md file in the vault')
     f.add_argument('--reset', action='store_true', help='delete slides 4 and later before filling')
+    f.add_argument('--keep-custom-points', action='store_true', help='keep custom main-point slides; use slide 3 as the only verse template')
     f.add_argument('--timeout', type=int, default=40, help='minutes (default 40)')
     a = ap.parse_args()
     return {'designs': cmd_designs, 'fill': cmd_fill}[a.cmd](a)
