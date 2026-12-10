@@ -6,6 +6,7 @@ This script does everything else: finds the notes and cover image, checks the ag
 against the notes word for word, assembles the page from ../template.html, and rebuilds index.html.
 
   sermon list                      dates with notes, cover image, and whether a page exists
+  sermon info 2026-11-29           how the notes are read: title, reference, body (changes nothing)
   sermon prepare 2026-11-29        copy the notes to the work folder for the agent
   sermon assemble 2026-11-29       check the agent's content.html and build the page
   sermon check 2026-11-29          check a built page against its notes (PASS / FAIL)
@@ -141,16 +142,72 @@ def remove_markdown(line):
     t = re.sub(r'<!--.*?-->', '', line)
     t = re.sub(r'^\s{0,3}#{1,6}\s+', '', t)
     t = re.sub(r'^\s*(>\s?)+', '', t)
+    t = re.sub(CALLOUT, '', t)  # Obsidian callout marker: '> [!verse] Marcos 10:46-52'
     t = re.sub(r'^\s*([-*+]|\d+[.)])\s+', '', t)
     t = re.sub(r'!\[[^\]]*\]\([^)]*\)', '', t)
     t = re.sub(r'\[([^\]]*)\]\([^)]*\)', r'\1', t)
     return t.strip()
 
 
+def yaml_scalar(v):
+    """One YAML scalar as text: quotes removed, a trailing ' # comment' dropped."""
+    v = v.strip()
+    if len(v) >= 2 and v[0] == v[-1] == '"':
+        return re.sub(r'\\(.)', r'\1', v[1:-1])
+    if len(v) >= 2 and v[0] == v[-1] == "'":
+        return v[1:-1].replace("''", "'")
+    return re.sub(r'\s+#.*$', '', v).strip()
+
+
+def split_frontmatter(lines):
+    """YAML frontmatter: a '---' first line, up to the next '---' (or '...') line.
+    Returns (metadata dict, index of the first body line). No frontmatter: ({}, 0).
+    Only what the notes use is read: 'key: value' and 'key:' followed by '  - item' lines
+    (or 'key: [a, b]'). Lists come back as Python lists."""
+    if not lines or lines[0].strip() != '---':
+        return {}, 0
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() in ('---', '...')), None)
+    if end is None:
+        return {}, 0
+    meta, key = {}, None
+    for l in lines[1:end]:
+        if not l.strip() or l.lstrip().startswith('#'):
+            continue
+        item = re.match(r'\s*-\s+(.*)$', l)
+        if item and key is not None:
+            if not isinstance(meta[key], list):
+                meta[key] = [] if meta[key] == '' else [meta[key]]
+            meta[key].append(yaml_scalar(item.group(1)))
+            continue
+        kv = re.match(r'([^\s:][^:]*?)\s*:(?:\s+(.*))?$', l)
+        if kv and not l[0].isspace():
+            key, val = kv.group(1).strip(), (kv.group(2) or '').strip()
+            flow = re.fullmatch(r'\[(.*)\]', val)
+            meta[key] = [yaml_scalar(x) for x in flow.group(1).split(',') if x.strip()] if flow else yaml_scalar(val)
+    return meta, end + 1
+
+
+def frontmatter(path):
+    return split_frontmatter(read_lines(path))[0]
+
+
+def meta_text(meta, key):
+    """A frontmatter field as one line of text ('' if missing, empty or a list)."""
+    v = meta.get(key, '')
+    return re.sub(r'\s+', ' ', v).strip() if isinstance(v, str) else ''
+
+
+def body_lines(path):
+    """The lines of the notes after the YAML frontmatter (all lines if there is none)."""
+    lines = read_lines(path)
+    return lines[split_frontmatter(lines)[1]:]
+
+
 def read_markdown(path):
-    """Every line of the notes that has words, with whether it is in the title block."""
+    """Every line of the notes that has words, with whether it is in the title block.
+    The YAML frontmatter is metadata, not text: it is left out entirely."""
     paras, in_comment, in_title = [], False, True
-    for l in read_lines(path):
+    for l in body_lines(path):
         if in_comment:
             if '-->' in l:
                 in_comment = False
@@ -169,13 +226,44 @@ def read_markdown(path):
     return paras
 
 
+CALLOUT = r'^\[![\w-]+\][+-]?\s*'
 REF_RE = re.compile(r'^\s*([1-3]\s*)?' + LETTER + r'(?:' + LETTER + r'|[.\s])*\s\d+(\s*:\s*\d+([\-–,]\s*\d+)*)?\s*$', re.I)
 
 
 def titles(path):
-    """Title block: '# English title (Español)' then the first plain line (the Spanish title)."""
+    """The page title, English subtitle and verse reference.
+
+    New notes keep them in the YAML frontmatter: name-spanish (the big title), name (the
+    English subtitle), primary-text-spanish (the reference; primary-text-english if there is no
+    Spanish one). Each field the frontmatter lacks comes from the body, read the old way
+    ('# English title (Español)', then the first plain line, then the first '>' reference line).
+    'from_meta' is True when the frontmatter supplies a title."""
+    meta = frontmatter(path)
+    old = body_titles(body_lines(path))
+    fm_es, fm_en = meta_text(meta, 'name-spanish'), meta_text(meta, 'name')
+    fm_ref = meta_text(meta, 'primary-text-spanish') or meta_text(meta, 'primary-text-english')
+    from_meta = bool(fm_es or fm_en)
+    if from_meta:
+        es = fm_es or old['es']
+        en = fm_en or old['hash']
+        if not es:  # only an English name: it is the only title there is
+            es, en = en, ''
+        if plain(en) == plain(es):
+            en = ''
+        h1 = es
+    else:
+        h1, en = old['h1'], old['en']
+    lang = meta.get('sermon-lang', '')
+    lang = [lang] if isinstance(lang, str) and lang else lang if isinstance(lang, list) else []
+    return {'h1': h1, 'en': en, 'first_ref': fm_ref or old['first_ref'],
+            'lang': lang, 'from_meta': from_meta}
+
+
+def body_titles(lines):
+    """Old notes' title block: '# English title (Español)' then the first plain line (the Spanish
+    title), and the first '>' line that is only a reference."""
     en = es = ref = ''
-    for l in read_lines(path):
+    for l in lines:
         m = re.match(r'\s*#\s+(.+)$', l)
         if not en and m:
             en = SPANISH_SUFFIX.sub('', m.group(1)).strip()
@@ -186,13 +274,13 @@ def titles(path):
             es = re.sub(r'\s+', ' ', re.sub(r'[*_]', '', remove_markdown(l)))
         m = re.match(r'\s*>\s*(.+?)\s*$', l)
         if not ref and m:
-            q = re.sub(r'[*_]', '', m.group(1))
+            q = re.sub(r'[*_]', '', re.sub(CALLOUT, '', m.group(1)))
             if len(q) < 60 and REF_RE.match(q):
                 ref = q.strip()
     if es == '-':
         es = ''
     es = es.strip().rstrip('.')
-    return {'h1': es or en, 'en': en if es else '', 'first_ref': ref}
+    return {'h1': es or en, 'en': en if es else '', 'first_ref': ref, 'hash': en, 'es': es}
 
 
 def content_blocks(content):
@@ -214,13 +302,16 @@ def short(s):
 def compare_text(md_path, reader_html, content_html):
     """Compare page text with the notes both ways. Returns a list of problems (empty = match)."""
     problems = []
-    paras = read_markdown(md_path)
+    paras = read_markdown(md_path)  # without the YAML frontmatter, which is never on the page
     page_plain = html_plain(reader_html)
     body_plain = html_plain(content_html)  # order is checked in the body only
+    lenient = titles(md_path)['from_meta']
     pos = 0
     for i, p in enumerate(paras):
         if p['in_title']:  # the page shows the title block in its own order; only check it is there
-            if p['plain'] not in page_plain:
+            # When the frontmatter has the title, lines before the first ## are skipped by the
+            # rules (build-agent.md), so they are not required: title_block_notes() lists them.
+            if not lenient and p['plain'] not in page_plain:
                 problems.append(f'missing from page: {short(p["text"])}')
             continue
         at = body_plain.find(p['plain'], pos)
@@ -238,6 +329,16 @@ def compare_text(md_path, reader_html, content_html):
         if plain(b) not in md_plain:
             problems.append(f'not in the notes (changed or added text): {short(b)}')
     return problems
+
+
+def title_block_notes(md_path, reader_html):
+    """Text before the first ## that is not on the page (title in the frontmatter only).
+    Not an error: shown so the pastor knows, e.g., a verse typed above the first section."""
+    if not titles(md_path)['from_meta']:
+        return []
+    page_plain = html_plain(reader_html)
+    return [f'not on the page (before the first ##, skipped): {short(p["text"])}'
+            for p in read_markdown(md_path) if p['in_title'] and p['plain'] not in page_plain]
 
 
 # ---------- page assembly ----------
@@ -351,6 +452,31 @@ def cmd_list(a):
             print(f'{d}  cover:{len(find_covers(root, d))}  page:{built}  {md.name}')
 
 
+def cmd_info(a):
+    """How the notes are read (titles, reference, what the check compares). Changes nothing."""
+    if a.markdown:
+        md = Path(a.markdown)
+    else:
+        md = find_markdown(sermon_root(a.sermon_root), need_date(a.date))
+    lines = read_lines(md)
+    meta, start = split_frontmatter(lines)
+    t = titles(md)
+    paras = read_markdown(md)
+    print(f'Notes:         {md}')
+    print(f'Frontmatter:   ' + (f'lines 1-{start}: ' + ', '.join(meta) if start else 'none'))
+    print(f'Title source:  {"frontmatter" if t["from_meta"] else "body (# line, first plain line)"}')
+    print(f'Title:         {t["h1"]}')
+    print(f'EnglishTitle:  {t["en"]}')
+    print(f'Reference:     {t["first_ref"]}')
+    print(f'Language:      {", ".join(t["lang"])}')
+    head = [p['text'] for p in paras if p['in_title']]
+    print(f'Before ##:     {len(head)} line(s)' + (' (skipped; not required on the page)' if t['from_meta'] else ' (required on the page)'))
+    for x in head:
+        print(f'    {short(x)}')
+    print(f'Body lines:    {len(paras) - len(head)} (compared word for word, in order)')
+    return 0
+
+
 def work_dir(d):
     return WORK_ROOT / d
 
@@ -367,6 +493,7 @@ def cmd_prepare(a):
     t = titles(md)
     print(f'Notes:        {md}')
     print(f'Title:        {t["h1"]}' + (f'  ({t["en"]})' if t['en'] else ''))
+    print(f'Reference:    {t["first_ref"] or "(none)"}')
     print(f'Work folder:  {w}')
     print(f'Next: follow {SKILL_DIR / "build-agent.md"} to turn {w / "sermon.md"} into {w / "content.html"},')
     print(f'      then run: sermon assemble {d}')
@@ -408,6 +535,8 @@ def cmd_assemble(a):
         return 1
     if feedback_file.exists():
         feedback_file.unlink()
+    for n in title_block_notes(md, reader):
+        print(f'  note: {n}')
 
     hero, image_used = '', 'none'
     cover = select_cover(sermon_root(a.sermon_root), d)
@@ -451,11 +580,12 @@ def cmd_check(a):
         print(f'FAIL: page not found: {page}')
         return 1
     h = read_text(page)
-    problems, checked = [], 0
+    problems, checked, notes = [], 0, []
     if not a.shell_only:
         root = sermon_root(a.sermon_root)
         md = Path(a.markdown) if a.markdown else find_markdown(root, d)
         problems += compare_text(md, reader_html(h), page_parts(h)['content'])
+        notes = title_block_notes(md, reader_html(h))
         checked = len(read_markdown(md))
         if find_covers(root, d) and 'class="hero"' not in h:
             problems.append('a cover image exists for this date but the page has none')
@@ -491,6 +621,8 @@ def cmd_check(a):
     what = 'shell OK' if a.shell_only else f'{checked} lines of the notes found'
     image = 'yes' if 'class="hero"' in h else 'none'
     print(f'PASS: {what} in {page} ({kb} KB, image: {image})')
+    for n in notes:
+        print(f'  note: {n}')
     return 0
 
 
@@ -526,6 +658,9 @@ def main():
     ap.add_argument('--out-dir', default=str(REPO_ROOT), help='site folder (default: this repository)')
     sub = ap.add_subparsers(dest='cmd', required=True)
     sub.add_parser('list')
+    s = sub.add_parser('info', help='show how the notes are read (title, reference, body); changes nothing')
+    s.add_argument('date', nargs='?')
+    s.add_argument('--markdown', help='read this notes file instead of finding it by date')
     for name in ('prepare', 'assemble'):
         s = sub.add_parser(name)
         s.add_argument('date')
@@ -539,7 +674,9 @@ def main():
     s.add_argument('date', nargs='?')
     a = ap.parse_args()
     try:
-        return {'list': cmd_list, 'prepare': cmd_prepare, 'assemble': cmd_assemble,
+        if a.cmd == 'info' and not (a.date or a.markdown):
+            raise Fail('Pass a date or --markdown <file>.')
+        return {'list': cmd_list, 'info': cmd_info, 'prepare': cmd_prepare, 'assemble': cmd_assemble,
                 'check': cmd_check, 'update-shell': cmd_update_shell}[a.cmd](a) or 0
     except Fail as e:
         print(f'FAIL: {e}')

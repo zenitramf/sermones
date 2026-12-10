@@ -25,7 +25,7 @@ You write the sermon body yourself (`content.html`, following [build-agent.md](b
    - "last week's message": the notes dated 7 days before the most recent sermon date that is on or before today.
    - If you're unsure, run `sermon list`. Each line shows a date, whether it has a cover image, whether a page already exists, and the notes file. If two dates could fit, ask the user.
 
-2. **Prepare:** `sermon prepare 2026-11-29`. It copies the notes to the work folder and prints the title and paths.
+2. **Prepare:** `sermon prepare 2026-11-29`. It copies the notes to the work folder and prints the title, the reference and the paths.
 
 3. **Write the body:** read [build-agent.md](build-agent.md) and `~/.cache/sermon-build/<date>/sermon.md`, then write `~/.cache/sermon-build/<date>/content.html` exactly as build-agent.md says. Every word of the notes stays as written: no fixes, no translation, nothing added.
 
@@ -60,16 +60,50 @@ All of these are in `/srv/sermones`. Commit and push every change, the same as a
 
 ## How the notes are read
 
+New notes start with YAML frontmatter that holds the title and the passage:
+
+```markdown
+---
+name: The Census
+name-spanish: El Censo
+primary-text-english: Luke 2:1-7
+primary-text-spanish: Lucas 2:1-7
+sermon-lang:
+  - English
+---
+
+## Declaración
+…
+```
+
 | In the notes | On the page |
+|---|---|
+| frontmatter `name-spanish` | the big Spanish title |
+| frontmatter `name` | small italic subtitle (left out if it's the same as the Spanish title) |
+| frontmatter `primary-text-spanish` (or `primary-text-english` if there's no Spanish one) | the reference after the date at the top |
+| the rest of the frontmatter (`sermon-lang`, `tags`, …) | nothing: metadata only, never on the page and not compared |
+| everything before the first `##` | nothing: it's the title block (see below) |
+
+Older notes have no title in the frontmatter (or no frontmatter at all). For those, the body is read the old way, and any field the frontmatter lacks is filled the same way. If both have a title, the frontmatter wins.
+
+| Older notes | On the page |
 |---|---|
 | `# English title (Español)` | small italic subtitle ("(Español)" removed) |
 | first plain line after it | the big Spanish title |
+| first `>` line that is only a reference | the reference after the date |
+
+**The title block** is the frontmatter plus every line before the first `##`. It's never part of `content.html`. The word-for-word check never compares the frontmatter. When the frontmatter has the title, it doesn't require the other lines before the first `##` either. `assemble` and `check` list them as `note: not on the page (before the first ##, skipped)` so you can tell the user, for example, that a verse was typed above the first section. In older notes without a frontmatter title, those lines must still be on the page (as the title and subtitle), as before.
+
+`sermon info <date>` (or `sermon info --markdown <file>`) shows how a notes file is read: frontmatter fields, the title and where it came from, the reference, the title block lines and the number of body lines compared. It changes nothing.
+
+| In the body | On the page |
+|---|---|
 | `## Texto Primario`, `Declaración`, `Telos`, `Transición` | small labels. Declaración and Telos text is shown large |
 | `## Introducción`, `Conclusión`, `Invitación`, `Aplicación`, `Oración` | unnumbered section |
 | any other `##` | numbered point 1, 2, 3… |
 | `###` | subsection (indented in the menu) |
 | `####` | small heading inside the section |
-| `>` lines | scripture box. A line like `Marcos 10:46-52` becomes the reference, and a leading number (or ⁴⁶) becomes the verse number |
+| `>` lines | scripture box. A line like `Marcos 10:46-52` (or the callout `> [!verse] Marcos 10:46-52`, whose `[!verse]` marker is dropped) becomes the reference, and a leading number (or ⁴⁶) becomes the verse number |
 | `-` / `1.` lists | bullets / numbered list, nested by indent |
 | a paragraph starting with `Ilustración:` | dashed illustration box |
 | `**bold**`, `*italic*` | bold, italic. Questions (¿…?) are shown in green |
@@ -78,7 +112,7 @@ The page keeps the notes' wording exactly as written and doesn't correct anythin
 
 ## Files
 
-- `scripts/sermon.py` (`sermon`): `list`, `prepare <date>`, `assemble <date>`, `check <date> [--shell-only]` (for a page with no notes), `update-shell [<date>]`. Global options: `--sermon-root <vault>` (default `$SERMON_ROOT` or `/home/exedev/vaults/Sermons`), `--out-dir <site>` (default this repository). Needs Python 3 and ImageMagick.
+- `scripts/sermon.py` (`sermon`): `list`, `info <date>|--markdown <file>`, `prepare <date>`, `assemble <date>`, `check <date> [--shell-only]` (for a page with no notes), `update-shell [<date>]`. Global options: `--sermon-root <vault>` (default `$SERMON_ROOT` or `/home/exedev/vaults/Sermons`), `--out-dir <site>` (default this repository). Needs Python 3 and ImageMagick.
 - `build-agent.md`: the rules for turning notes into `content.html`.
 - `template.html`: the page shell. The styles and script live in `assets/` at the repository root.
 - `/srv/sermones/deploy/nginx-sermones.conf`: the web server config (installed at `/etc/nginx/sites-enabled/sermones`).

@@ -11,7 +11,12 @@ You are turning one sermon's notes (`sermon.md`, in Spanish) into the body of a 
 
 ## The title block: skip it
 
-Everything before the first `##` heading is the title block (the `# English title (Español)` line and the Spanish title line under it). The script prints it. Do not include it in `content.html`.
+The title block is:
+
+- the YAML frontmatter at the top of the file: the block from the first line `---` to the next `---` (`name`, `name-spanish`, `primary-text-english`, `primary-text-spanish`, `sermon-lang`, `tags`, …). It's metadata, not text. The script takes the title, English subtitle and reference from it.
+- every line after the frontmatter and before the first `##` heading. In older notes, that's the `# English title (Español)` line and the Spanish title line under it. In new notes, it's usually empty or a copy of the title.
+
+The script prints the title block. Do not include any of it in `content.html`, not even a verse placed above the first `##`. The check doesn't expect the frontmatter or those lines in the body (`assemble` lists the skipped lines as `note:`). `content.html` starts with the section of the first `##` heading.
 
 ## Sections
 
@@ -54,6 +59,7 @@ Consecutive `>` lines form scripture. Start a new box at every reference line (a
 
 - A verse that begins with a number (`46 Entonces…` or superscript `⁴⁶ Entonces…`) → `<p><sup>46</sup>Entonces…</p>` with the number as plain digits.
 - Keep bold inside verses as `<strong>`.
+- An Obsidian callout `> [!verse] Marcos 10:46-52` is a reference line: drop the `[!verse]` marker (any `[!…]` marker) and keep the reference, `<span class="ref">Marcos 10:46-52</span>`.
 - Empty `>` lines are just spacing; skip them.
 - A reference written inside an ordinary paragraph (`…en Juan 17:17:`) stays in that paragraph; only `>` lines become scripture.
 

@@ -20,13 +20,14 @@ Claude duplicates slides 2 and 3 as many times as needed, fills them in sermon o
 ## Steps
 
 1. **Ask for the design.** Run `sermon-slides designs` in the foreground (it takes about 15 seconds) and ask the user which design in the folder to fill, showing that list. Don't pick one yourself, even if a title matches this week's date.
-2. **Ask for the notes file.** Run `sermon list` and ask the user which sermon `.md` to fill the verses and titles from, showing the likely candidates (full path: `/home/exedev/vaults/Sermons/<year>/<file>.md`). Don't guess.
+2. **Ask for the notes file.** Run `sermon list` and ask the user which sermon `.md` to fill the verses and titles from, showing the likely candidates (full path: `/home/exedev/vaults/Sermons/<year>/<file>.md`). Don't guess. `sermon-slides info --notes "<path>"` prints each file's title and primary text without touching Canva. Show them so the user can tell the files apart.
+   - New notes keep the title and passage in YAML frontmatter at the top: `name-spanish` (title), `name` (English title), `primary-text-spanish` (passage; `primary-text-english` if there's no Spanish one). Older notes have them in the body (`# English title (Español)`, the Spanish line under it, the first `>` reference). If both are present, the frontmatter wins. `sermon-slides` reads both formats with the same parser as the pulpit page (`sermon.py` `titles()`) and passes the result to Claude.
    - If the user already named both in their request, confirm both in one short message instead of asking twice.
 3. **Fill:** run as a background job (it takes about 5 to 20 minutes) and wait for it to finish:
    ```
    sermon-slides fill --design "<design name>" --notes "<path to .md>"
    ```
-   It prints Claude's report and the log path. It exits non-zero and prints `FAIL: …` if something's wrong.
+   It first prints the sermon title and primary text read from the notes, then Claude's report and the log path. It exits non-zero and prints `FAIL: …` if something's wrong.
 4. **If it fails:**
    - `has N slides; it should have 3`: the design already has more slides (an older week, or a deck filled before). Tell the user and ask whether to delete slides 4 and later. Only if they say yes, run the same command again with `--reset`.
    - Design not found, wrong template layout, or Canva errors: tell the user exactly what it printed. Don't retry more than once without asking.
