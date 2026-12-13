@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Zacarías: El Levita</title>
+<link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/sermon.css">
+</head>
+<body>
+
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <button class="btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="sheet">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span class="now" id="nowLabel">Secciones</span>
+    </button>
+    <button class="btn" id="smaller" type="button" aria-label="Letra más pequeña">A−</button>
+    <button class="btn" id="bigger" type="button" aria-label="Letra más grande">A+</button>
+    <button class="btn timer" id="timer" type="button" aria-label="Reloj: tocar para iniciar o pausar">0:00</button>
+  </div>
+  <div class="progress"><span id="prog"></span></div>
+</div>
+
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Secciones del sermón" hidden>
+  <div class="sheet-panel">
+    <h2>Ir a</h2>
+    <ol id="toc">
+      <li><a href="#declaracion">Declaración</a></li>
+      <li><a href="#proposicion">Proposición</a></li>
+      <li><a href="#introduccion">Introducción</a></li>
+      <li><a href="#transicion">Transición</a></li>
+      <li><a href="#dios-cumple-sus-promesas"><span class="n">1</span>Dios cumple sus promesas</a></li>
+      <li><a href="#dios-recompensa-la-fidelidad"><span class="n">2</span>Dios recompensa la fidelidad</a></li>
+      <li><a class="sub" href="#el-dolor-de-zacarias-y-elisabet">El dolor de Zacarías y Elisabet</a></li>
+      <li><a class="sub" href="#la-continuacion-de-la-fidelidad">La continuación de la fidelidad</a></li>
+      <li><a href="#dios-da-mas-de-lo-que-esperamos"><span class="n">3</span>Dios da más de lo que esperamos</a></li>
+      <li><a class="sub" href="#la-manera-que-dios-cumplio-su-promesa-a-zacarias-y-elisabet">La Manera que Dios cumplió su promesa a Zacarías y Elisabet</a></li>
+      <li><a href="#conclusion">Conclusión</a></li>
+    </ol>
+    <div class="sheet-tools">
+      <button class="btn" id="gotoMark" type="button" hidden>Ir a donde quedé</button>
+      <button class="btn" id="themeBtn" type="button">Modo oscuro</button>
+      <button class="btn" id="resetTimer" type="button">Reiniciar reloj</button>
+      <button class="btn" id="closeSheet" type="button">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <figure class="hero"><img src="img/2026-12-13.jpg" alt="Zacarías: El Levita" width="1100" height="619"></figure>
+
+  <header class="title">
+    <div class="eyebrow">13 de diciembre de 2026 · Lucas 1:5-17</div>
+    <h1>Zacarías: El Levita</h1>
+    <p class="en">Zacharias: The Levite</p>
+  </header>
+
+<section id="lucas-1-5-17" data-label="Lucas 1:5-17">
+<div class="scripture">
+<span class="ref">Lucas 1:5-17</span>
+<p><sup>5</sup>Hubo en los días de Herodes, rey de Judea, un sacerdote llamado Zacarías, de la clase de Abías; su mujer era de las hijas de Aarón, y se llamaba Elisabet.</p>
+<p><sup>6</sup>Ambos eran justos delante de Dios, y andaban irreprensibles en todos los mandamientos y ordenanzas del Señor.</p>
+<p><sup>7</sup>Pero no tenían hijo, porque Elisabet era estéril, y ambos eran ya de edad avanzada.</p>
+<p><sup>8</sup>Aconteció que ejerciendo Zacarías el sacerdocio delante de Dios según el orden de su clase,</p>
+<p><sup>9</sup>conforme a la costumbre del sacerdocio, le tocó en suerte ofrecer el incienso, entrando en el santuario del Señor.</p>
+<p><sup>10</sup>Y toda la multitud del pueblo estaba fuera orando a la hora del incienso.</p>
+<p><sup>11</sup>Y se le apareció un ángel del Señor puesto en pie a la derecha del altar del incienso.</p>
+<p><sup>12</sup>Y se turbó Zacarías al verle, y le sobrecogió temor.</p>
+<p><sup>13</sup>Pero el ángel le dijo: Zacarías, no temas; porque tu oración ha sido oída, y tu mujer Elisabet te dará a luz un hijo, y llamarás su nombre Juan.</p>
+<p><sup>14</sup>Y tendrás gozo y alegría, y muchos se regocijarán de su nacimiento;</p>
+<p><sup>15</sup>porque será grande delante de Dios. No beberá vino ni sidra, y será lleno del Espíritu Santo, aun desde el vientre de su madre.</p>
+<p><sup>16</sup>Y hará que muchos de los hijos de Israel se conviertan al Señor Dios de ellos.</p>
+<p><sup>17</sup>E irá delante de él con el espíritu y el poder de Elías, para hacer volver los corazones de los padres a los hijos, y de los rebeldes a la prudencia de los justos, para preparar al Señor un pueblo bien dispuesto.</p>
+</div>
+</section>
+<section id="declaracion" data-label="Declaración">
+<h3>Declaración</h3>
+<p class="statement"><strong>¡Dios honra la fidelidad y Dios cumple sus promesas!</strong></p>
+</section>
+<section id="proposicion" data-label="Proposición">
+<h3>Proposición</h3>
+<p class="statement q"><em>¿Esperamos que Dios cumpla sus promesas, o fallamos en nuestra fidelidad cuando no vemos lo que queremos ver en el momento en que queremos verlo?</em></p>
+</section>
+<section id="introduccion" data-label="Introducción">
+<h2>Introducción</h2>
+<p>Al fin del Antiguo Testamento, la nación de Israel estaba dividida, muchos judíos estaban esparcidos por todas partes del Imperio Romano.</p>
+<p>Durante 400 años Dios no dio profecía alguna; ningún profeta fue mandado por Dios ni ningún mensaje fue dado a la nación de Israel.</p>
+<p>Pero vino el día cuando el ángel Gabriel vino a Zacarías, un Levita de la clase de Abdías, a darle un mensaje que su esposa Elisabet iba a tener un hijo llamado Juan, y que iban a tener el privilegio de ser los padres de Juan el Bautista, el hombre de quien se profetizó que anunciaría los caminos de nuestro Señor Jesucristo.</p>
+<p>Dios, en su tiempo perfecto, esperó cuatrocientos años después del cumplimiento de las Escrituras del Antiguo Testamento para mandar al Mesías prometido a la nación de Israel; y también en su tiempo perfecto mandó al ángel a Zacarías para decirle que sus oraciones iban a ser contestadas, suplidas por la gracia de Dios.</p>
+</section>
+<section id="transicion" data-label="Transición">
+<h3>Transición</h3>
+<p>Veremos tres verdades que encontramos en el libro de Lucas acerca de las promesas de Dios, y la fidelidad de Zacarías y Elisabet.</p>
+</section>
+<section id="dios-cumple-sus-promesas" data-label="1 · Dios cumple sus promesas">
+<h2><span class="num">1</span>Dios cumple sus promesas</h2>
+<p>Antes del cierre del Antiguo Testamento, Dios prometió enviar a un hombre, un mensajero que iba a preparar los caminos del Señor. Este hombre vino en el poder de Elías, como se profetizó en Malaquías 4:5-6.</p>
+<div class="scripture">
+<span class="ref">Malaquías 3:1-6</span>
+<p><sup>1</sup>He aquí, yo envío mi mensajero, el cual preparará el camino delante de mí; y vendrá súbitamente a su templo el Señor a quien vosotros buscáis, y el ángel del pacto, a quien deseáis vosotros. He aquí viene, ha dicho Jehová de los ejércitos.</p>
+</div>
+<div class="scripture">
+<span class="ref">Malaquías 4:5-6</span>
+<p><sup>5</sup>He aquí, yo os envío el profeta Elías, antes que venga el día de Jehová, grande y terrible.</p>
+<p><sup>6</sup>El hará volver el corazón de los padres hacia los hijos, y el corazón de los hijos hacia los padres, no sea que yo venga y hiera la tierra con maldición.</p>
+</div>
+<p>Estas promesas tan preciosas del Señor que mostraban que Él no ha acabado con Israel, que su pacto con David iba a ser cumplida a la venida del Señor Jesucristo.</p>
+<div class="scripture">
+<span class="ref">Salmo 89:34-37</span>
+<p><sup>34</sup>No olvidaré mi pacto, Ni mudaré lo que ha salido de mis labios.</p>
+<p><sup>35</sup>Una vez he jurado por mi santidad, Y no mentiré a David.</p>
+<p><sup>36</sup>Su descendencia será para siempre, Y su trono como el sol delante de mí.</p>
+<p><sup>37</sup>Como la luna será firme para siempre, Y como un testigo fiel en el cielo. Selah</p>
+</div>
+<p>Que maravilla, que las promesas de Dios son seguras. Como la luna estará en el cielo de noche y el sol de día, las promesas de Dios serán cumplidas.</p>
+<p>Nunca te equivocarás confiando en Dios.</p>
+<p>400 años de silencio, una nación entregada a la religión. Un mundo oscuro en pecado.</p>
+<p>Pero Dios estaba a punto de empezar la historia más grande que jamás se haya contado.</p>
+</section>
+<section id="dios-recompensa-la-fidelidad" data-label="2 · Dios recompensa la fidelidad">
+<h2><span class="num">2</span>Dios recompensa la fidelidad</h2>
+<p>Pero vemos a este hombre Zacarías; él y su esposa "andaban irreprensibles en todos los mandamientos y ordenanzas del Señor"</p>
+<p><span class="ask">¿Qué significa esto?</span> Significa que ellos reconocían que necesitaban al Señor y cumplían lo que conocían que era agradable a Dios.</p>
+</section>
+<section class="sub" id="el-dolor-de-zacarias-y-elisabet" data-label="2 · El dolor de Zacarías y Elisabet">
+<h3>El dolor de Zacarías y Elisabet</h3>
+<p>Pero las escrituras dice algo muy importante en Lucas 1:7:</p>
+<div class="scripture">
+<span class="ref">Lucas 1:7</span>
+<p><sup>7</sup>Pero no tenían hijo, porque Elisabet era estéril, y ambos eran ya de edad avanzada.</p>
+</div>
+<p>No tenían hijo, Zacarias y Elisabet, y grandes en edad no conocian el gozo de tener un hijo.</p>
+<p>Tal vez vieron a sus amigos tener hijos y nietos. Ellos vieron la maravilla de ver a estos niños crecer, llegar a ser adultos, tener hijos propios, y no pudieron participar de esta bendición durante gran parte de sus vidas.</p>
+<p>En aquel tiempo, era una desgracia para una mujer no tener hijos. Tal vez unos juzgaban a Elisabet, pensando que ella no tenía hijo por un pecado de ella o sus padres.</p>
+<p>Los dolores que tenemos en nuestras vidas no vienen de Dios. Él no nos da dolores por causa de un pecado, pero a veces él deja los dolores porque tiene algo más grande para nosotros después.</p>
+<p>No dejes que las circunstancias te impidan ser fiel a Dios. Las circunstancias no son razón suficiente para abandonar los caminos de Dios. Mantente fiel en tu deber.</p>
+</section>
+<section class="sub" id="la-continuacion-de-la-fidelidad" data-label="2 · La continuación de la fidelidad">
+<h3>La continuación de la fidelidad</h3>
+<p>Tal vez Dios quiere hacer algo grande y viene a ti.</p>
+<p>Te quiere usar para ser el cambio en tu familia, o en tu iglesia.</p>
+<p>Continúa fiel en lo que haces. Sigue fiel en tu deber como Zacarias.</p>
+<p>El no dejo que las consequencias cambie lo que el hacia</p>
+<p>¡Sirve a Dios amigo! No sabes cuando la promesa va a ser cumplida</p>
+<div class="scripture">
+<span class="ref">Gálatas 6:9</span>
+<p><sup>9</sup>No nos cansemos, pues, de hacer bien; porque a su tiempo segaremos, si no desmayamos.</p>
+</div>
+</section>
+<section id="dios-da-mas-de-lo-que-esperamos" data-label="3 · Dios da más de lo que esperamos">
+<h2><span class="num">3</span>Dios da más de lo que esperamos</h2>
+<p>Pero no solamente va Dios a cumplir la promesa, lo va a cumplir más grande de lo que puedes imaginarte.</p>
+<p>Dios cumple sus promesas perfectamente. Aunque no veamos la grandeza y la maravilla de sus promesas, eso no deja de ser verdad porque no lo sintamos.</p>
+<div class="scripture">
+<span class="ref">Efesios 3:20</span>
+<p><sup>20</sup>Y a Aquel que es poderoso para hacer todas las cosas mucho más abundantemente de lo que pedimos o entendemos, según el poder que actúa en nosotros,</p>
+</div>
+<p>Ese poder que actúa en nosotros no procede de nosotros. Ese mismo poder proviene de Dios. Es el Espíritu Santo de Dios quien mora en nosotros.</p>
+</section>
+<section class="sub" id="la-manera-que-dios-cumplio-su-promesa-a-zacarias-y-elisabet" data-label="3 · La Manera que Dios cumplió su promesa a Zacarías y Elisabet">
+<h3>La Manera que Dios cumplió su promesa a Zacarías y Elisabet</h3>
+<p>No solamente les dio un hijo, sino que les dio un hijo que iba a tener un gran propósito. En Juan 1:6-8 se habla de Juan el Bautista y su tarea, el deber que tenía, el privilegio que tenía: un hombre enviado de Dios que vino por testimonio de la luz, para que todos creyesen por él. Él no era la luz, sino que dio testimonio de esa luz.</p>
+<div class="scripture">
+<span class="ref">Juan 1:6-8</span>
+<p><sup>6</sup>Hubo un hombre enviado de Dios, el cual se llamaba Juan.</p>
+<p><sup>7</sup>Este vino por testimonio, para que diese testimonio de la luz, a fin de que todos creyesen por él.</p>
+<p><sup>8</sup>No era él la luz, sino para que diese testimonio de la luz.</p>
+</div>
+<p><span class="ask">¿Estás esperando que Dios cumpla su promesa o responda una oración en tu vida?</span></p>
+<p>Ten ánimo, hermano. Dios no solamente va a cumplir esa promesa. Dios no solamente va a cumplir y suplir tus necesidades, sino que lo va a hacer más abundantemente de lo que puedes imaginarte.</p>
+</section>
+<section id="conclusion" data-label="Conclusión">
+<h2>Conclusión</h2>
+<p>Entonces, <span class="ask">¿qué podemos aprender de Zacarías?</span> Podemos aprender que él seguía en los pasos de Dios, él seguía en los caminos de Dios. Aunque no vio las oraciones ni las promesas que él y su esposa querían ver cumplidas, él siguió fiel.</p>
+<p>Dios quiere ver fidelidad en nuestras vidas; sin embargo, cuando fallamos en esa fidelidad —como Zacarías falló en su fidelidad cuando Dios contestó su oración y mandó al ángel a hablarle, pero no creyó Zacarías—, Dios todavía cumplió lo que él prometió.</p>
+<p>Entonces, aunque el hombre no cumple, aunque el hombre falla, Dios nunca falla. Las promesas de Dios son 100% seguras.</p>
+<div class="scripture">
+<span class="ref">2 Timoteo 2:13</span>
+<p><sup>13</sup>Si fuéremos infieles, él permanece fiel; El no puede negarse a sí mismo. Un obrero aprobado</p>
+</div>
+<p><span class="ask">¿Y qué podemos aprender de nuestro Dios?</span></p>
+<p>Nunca seremos decepcionados en el cumplimiento de sus promesas, si miramos a Dios con fe, confiando en que él sabe lo que es mejor para nosotros.</p>
+<p>Busca a Dios, y el suplirá tus necesidades.</p>
+<div class="scripture">
+<span class="ref">Mateo 6:33</span>
+<p><sup>33</sup>Mas buscad primeramente el reino de Dios y su justicia, y todas estas cosas os serán añadidas.</p>
+</div>
+</section>
+
+</main>
+
+<script src="assets/sermon.js"></script>
+</body>
+</html>
