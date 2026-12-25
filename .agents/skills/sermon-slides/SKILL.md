@@ -5,7 +5,7 @@ description: Fill the Spanish sermon slide deck in Canva (folder "Message Slides
 
 # Sermon slides in Canva
 
-You do this work yourself with the Canva MCP server, registered in Shelley as `canva`. The rules for filling a deck are in [procedure.md](procedure.md). Never run `claude` for it.
+You do this work yourself with the Canva MCP server, registered in Shelley as `canva`. It's the Obsidian sermon agent's Canva connection, shared on this server, so one sign-in covers both. The rules for filling a deck are in [procedure.md](procedure.md). Never run `claude` for it.
 
 The decks live in the Canva folder **Message Slides Spanish** (`https://canva.link/asj76a7unc709pt`, folder ID `FAHXj8EzeMw`). Each week's design is usually named after the sermon date (e.g. `2026-11-29`).
 
@@ -17,7 +17,7 @@ The decks live in the Canva folder **Message Slides Spanish** (`https://canva.li
 
 ## Steps
 
-1. **Check the sign-in:** `shelley mcp auth canva`. If it isn't logged in, give the user exactly this link and wait: [Sign in to Canva](https://zen-sermons-sync.shelley.exe.xyz/mcp/login/canva).
+1. **Check the sign-in:** `shelley mcp list canva`. If it says Canva isn't connected, give the user exactly this link, which explains the steps, and wait: [Sign in to Canva](https://zen-sermons-sync.exe.xyz/__exe.dev/login?redirect=/agent/canva/connect). Don't use `shelley mcp auth` or a `/mcp/login/` link: Canva refuses Shelley's own address.
 2. **Ask for the design.** List the folder and ask the user which design to fill, showing the list. Don't pick one yourself, even if a title matches this week's date.
    ```
    shelley mcp call canva.list-folder-items folder_id=FAHXj8EzeMw 'item_types=["design"]' sort_by=modified_descending

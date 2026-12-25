@@ -3,7 +3,7 @@
 The pastor's sermon pages: phone-friendly pulpit pages built from the Spanish sermon notes in the Obsidian vault, served from the `zen-sermons-sync` exe.dev VM at https://zen-sermons-sync.exe.xyz/.
 
 - **To make or update a page from a sermon's notes, use the `sermon-html` skill** (`.agents/skills/sermon-html/SKILL.md`). Never write or patch a `<yyyy-MM-dd>.html` page by hand.
-- **To fill the Canva verse slides from a sermon's notes, use the `sermon-slides` skill** (`.agents/skills/sermon-slides/SKILL.md`). It uses the Canva MCP server: Shelley's own (`canva` in `shelley mcp list`), or the Obsidian sermon agent's.
+- **To fill the Canva verse slides from a sermon's notes, use the `sermon-slides` skill** (`.agents/skills/sermon-slides/SKILL.md`). It uses the Canva MCP server through the Obsidian sermon agent's sign-in, which Shelley shares (`canva` in `shelley mcp list`).
 - On the VM, this repository is checked out at `/srv/sermones` and nginx serves it as is, so a file is live as soon as it's written. Commit and push every change (pages, styles, the skill, the script); the git history is the record of every page.
 - The notes are in `/home/exedev/vaults/Sermons`, synced with the user's Obsidian. Read them; never edit them.
 

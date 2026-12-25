@@ -30,10 +30,11 @@ Commit and push every change to that repo.
 EOF
 fi
 
-# Shelley: Canva's MCP server, for the slides
+# Shelley: Canva's MCP server, for the slides. It goes through the sermon agent (obsidian-sermon-tools) on this VM, which
+# holds the sign-in: Canva doesn't accept Shelley's own address for one.
 export SHELLEY_SOCKET="${SHELLEY_SOCKET:-$HOME/.config/shelley/shelley.sock}"
 if ! shelley mcp -url "unix://$SHELLEY_SOCKET" list | grep -q '^canva '; then
-  shelley mcp -url "unix://$SHELLEY_SOCKET" add canva -d "Canva, signed in to the pastor's account: designs, folders, exports. Used for the weekly sermon slides." https://mcp.canva.com/mcp
+  shelley mcp -url "unix://$SHELLEY_SOCKET" add canva -d "Canva, signed in to the pastor's account: designs, folders, exports. Used for the weekly sermon slides." http://127.0.0.1:8020/canva/mcp
 fi
 
 # Web server: nginx serves the repository on port 8000 (the exe.dev proxy port)
@@ -42,5 +43,5 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl enable --quiet nginx
 sudo systemctl restart nginx
-echo "Canva: sign in once at https://$(hostname -s).shelley.exe.xyz/mcp/login/canva"
+echo "Canva: sign in once at https://zen-sermons-sync.exe.xyz/__exe.dev/login?redirect=/agent/canva/connect"
 echo "OK: http://localhost:8000/ serves $REPO"
