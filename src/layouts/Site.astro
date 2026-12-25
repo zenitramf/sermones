@@ -1,0 +1,24 @@
+---
+import Header from "../components/Header.astro";
+import type { Sermon } from "../lib/sermons";
+interface Props { title: string; lang?: "en" | "es"; page: "list" | "sermon"; sections?: Sermon["data"]["sections"] }
+const { title, lang = "en", page, sections } = Astro.props;
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title}</title>
+<link rel="preload" href="/assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/sermon.css">
+</head>
+<body class={page}>
+<Header sections={sections} />
+<main>
+<slot />
+</main>
+<script is:inline src="/assets/sermon.js"></script>
+</body>
+</html>

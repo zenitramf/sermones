@@ -1,0 +1,23 @@
+---
+import { render } from "astro:content";
+import { components } from "../components/sermon";
+import Site from "../layouts/Site.astro";
+import { allSermons, formatDate, LANGUAGE, type Sermon } from "../lib/sermons";
+
+export async function getStaticPaths() {
+  return (await allSermons()).map((sermon) => ({ params: { date: sermon.id }, props: { sermon } }));
+}
+interface Props { sermon: Sermon }
+const { sermon } = Astro.props;
+const { title, subtitle, lang, reference, cover, sections } = sermon.data;
+const { Content } = await render(sermon);
+---
+<Site title={title} lang={lang} page="sermon" sections={sections}>
+  {cover && <figure class="hero"><img src={`/img/${sermon.id}.jpg`} alt={title} width={cover.width} height={cover.height}></figure>}
+  <header class="title">
+    <div class="eyebrow"><span class="lang">{LANGUAGE[lang]}</span> {formatDate(sermon.id)}{reference && ` · ${reference}`}</div>
+    <h1>{title}</h1>
+    {subtitle && <p class="en">{subtitle}</p>}
+  </header>
+  <Content components={components} />
+</Site>

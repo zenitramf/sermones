@@ -1,0 +1,5 @@
+---
+interface Props { n?: string }
+const { n } = Astro.props;
+---
+<p>{n && <sup>{n}</sup>}<slot /></p>

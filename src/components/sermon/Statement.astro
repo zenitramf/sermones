@@ -1,0 +1,5 @@
+---
+interface Props { kind?: "proposition" }
+const { kind } = Astro.props;
+---
+<p class={kind ? "statement q" : "statement"}><slot /></p>

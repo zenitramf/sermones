@@ -1,0 +1,5 @@
+---
+interface Props { id: string; label: string; sub?: boolean }
+const { id, label, sub } = Astro.props;
+---
+<section id={id} class={sub ? "sub" : undefined} data-label={label}><slot /></section>

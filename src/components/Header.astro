@@ -1,0 +1,46 @@
+---
+// The bar on top of every page: home, the sermon's sections (on a sermon), the timer and its reset button.
+import type { Sermon } from "../lib/sermons";
+interface Props { sections?: Sermon["data"]["sections"] }
+const { sections } = Astro.props;
+---
+<div class="bar" id="bar">
+  <div class="bar-inner">
+    <a class="btn home" href="/" aria-label="All sermons">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/></svg>
+      {!sections && <span>Sermons</span>}
+    </a>
+    {sections ? (
+      <button class="btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        <span class="now" id="nowLabel">Sections</span>
+      </button>
+    ) : <span class="spacer"></span>}
+    <button class="btn timer" id="timer" type="button" aria-label="Timer: tap to start or pause">0:00</button>
+    <button class="btn reset" id="resetTimer" type="button" aria-label="Reset timer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4.6 10A8 8 0 1 1 4 13.5"/></svg>
+      <span class="wide">Reset</span>
+    </button>
+  </div>
+  {sections && <div class="progress"><span id="prog"></span></div>}
+</div>
+
+{sections && (
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Sermon sections" hidden>
+    <div class="sheet-panel">
+      <h2>Go to</h2>
+      <ol id="toc">
+        {sections.map((s) => (
+          <li><a class={s.sub ? "sub" : undefined} href={`#${s.id}`}>{s.number && !s.sub && <span class="n">{s.number}</span>}{s.title}</a></li>
+        ))}
+      </ol>
+      <div class="sheet-tools">
+        <button class="btn" id="gotoMark" type="button" hidden>Go to where I left off</button>
+        <button class="btn" id="smaller" type="button" aria-label="Smaller text">A−</button>
+        <button class="btn" id="bigger" type="button" aria-label="Larger text">A+</button>
+        <button class="btn" id="themeBtn" type="button">Dark mode</button>
+        <button class="btn" id="closeSheet" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+)}

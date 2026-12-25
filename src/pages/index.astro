@@ -1,0 +1,61 @@
+---
+import Site from "../layouts/Site.astro";
+import { allSermons, formatDate, LANGUAGE } from "../lib/sermons";
+
+const sermons = await allSermons();
+const latest = sermons[0];
+const columns = [
+  { key: "date", label: "Date", first: "descending" },
+  { key: "title", label: "Title", first: "ascending" },
+  { key: "passage", label: "Passage", first: "ascending" },
+  { key: "language", label: "Language", first: "ascending" },
+];
+---
+<Site title="Sermons" page="list">
+  <h1>Sermons</h1>
+
+  {/* The newest sermon, until sermon.js finds the next one from today's date. */}
+  {latest && (
+    <a class="next" id="next" href={`/${latest.id}.html`}>
+      <span class="next-label" id="nextLabel">Latest sermon</span>
+      <span class="next-title" id="nextTitle" lang={latest.data.lang}>{latest.data.title}</span>
+      <span class="next-when" id="nextWhen">{formatDate(latest.id)}{latest.data.reference && ` · ${latest.data.reference}`}</span>
+    </a>
+  )}
+
+  <div class="find">
+    <label for="search">Search sermons</label>
+    <input id="search" type="search" placeholder="Title, passage, point or date" autocomplete="off" enterkeyhint="search">
+    <p id="found" role="status">{sermons.length} sermons</p>
+  </div>
+
+  <table id="sermons" role="table">
+    <thead role="rowgroup">
+      <tr role="row">
+        {columns.map((c) => (
+          <th scope="col" role="columnheader" data-key={c.key} aria-sort={c.key === "date" ? "descending" : undefined}>
+            <button type="button" data-first={c.first}>{c.label}<span class="arrow" aria-hidden="true"></span></button>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody role="rowgroup">
+      {sermons.map(({ id, data }) => (
+        <tr role="row"
+          data-date={id}
+          data-title={data.title}
+          data-passage={data.referenceOrder}
+          data-language={LANGUAGE[data.lang]}
+          data-when={`${formatDate(id)}${data.reference ? ` · ${data.reference}` : ""}`}
+          data-find={[id, formatDate(id), formatDate(id, "short"), data.title, data.subtitle, LANGUAGE[data.lang], data.reference, ...data.scriptures, ...data.sections.map((s) => s.title)].filter(Boolean).join(" | ")}
+        >
+          <td role="cell" class="date"><time datetime={id}>{formatDate(id, "short")}</time></td>
+          <td role="cell" class="name"><a href={`/${id}.html`} lang={data.lang}>{data.title}</a></td>
+          <td role="cell" class="passage">{data.reference}</td>
+          <td role="cell" class="language"><span class="lang">{LANGUAGE[data.lang]}</span></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <p class="none" id="none" hidden>No sermon matches. Try fewer words.</p>
+</Site>

@@ -1,3 +1,9 @@
+node_modules/
+.astro/
+dist/
+# Builds of the site; nginx serves .site/current
+.site/
+test-results/
+playwright-report/
 # Local path to the Obsidian vault, if not /home/exedev/vaults/Sermons (kept private)
 sermon-root.local.txt
-__pycache__/
