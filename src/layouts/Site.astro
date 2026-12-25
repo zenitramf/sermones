@@ -1,5 +1,6 @@
 ---
 import Header from "../components/Header.astro";
+import { asset } from "../lib/assets";
 import type { Sermon } from "../lib/sermons";
 interface Props { title: string; lang?: "en" | "es"; page: "list" | "sermon"; sections?: Sermon["data"]["sections"] }
 const { title, lang = "en", page, sections } = Astro.props;
@@ -12,13 +13,13 @@ const { title, lang = "en", page, sections } = Astro.props;
 <title>{title}</title>
 <link rel="preload" href="/assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/sermon.css">
+<link rel="stylesheet" href={asset("sermon.css")}>
 </head>
 <body class={page}>
 <Header sections={sections} />
 <main>
 <slot />
 </main>
-<script is:inline src="/assets/sermon.js"></script>
+<script is:inline src={asset("sermon.js")}></script>
 </body>
 </html>

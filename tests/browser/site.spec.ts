@@ -129,3 +129,14 @@ test("nothing is wider than the screen, and nothing fails", async ({ page }) => 
   }
   expect(errors).toEqual([]);
 });
+
+test("the offline copy saves the styles and script under the addresses the pages use", async ({ page, request }) => {
+  const worker = await (await request.get("/sw.js")).text();
+  await page.goto("/");
+  const used = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("link[rel=stylesheet], script[src]")].map((e) => e.getAttribute("href") ?? e.getAttribute("src")));
+  expect(used).toHaveLength(2);
+  for (const address of used) {
+    expect(address).toMatch(/\?v=[0-9a-f]{8}$/); // without it, a phone shows a new page with the old saved styles
+    expect(worker).toContain(JSON.stringify(address));
+  }
+});
