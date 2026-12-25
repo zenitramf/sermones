@@ -1,7 +1,9 @@
 /* Offline support for the pulpit. Pages: try the network first (so edits show up), fall back to the
    saved copy after 3 s or when offline. Styles, script, fonts, images: serve the saved copy right away
-   and refresh it in the background. Bump VERSION to drop everything saved before. */
-var VERSION = 'v4';
+   and refresh it in the background. Bump VERSION to drop everything saved before.
+   Saved copies must come from the server, not from the browser's own HTTP cache, which can still hold the
+   old file: hence cache 'reload' (skip it) and 'no-cache' (ask the server whether it changed). */
+var VERSION = 'v5';
 var CACHE = 'sermones-' + VERSION;
 var SHELL = [
   './',
@@ -17,7 +19,7 @@ var SHELL = [
 ];
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL.map(function (u) { return new Request(u, { cache: 'reload' }); })); }).then(function () { return self.skipWaiting(); }));
 });
 
 self.addEventListener('activate', function (e) {
@@ -48,7 +50,7 @@ self.addEventListener('fetch', function (e) {
   }
 
   e.respondWith(caches.match(req).then(function (hit) {
-    var fresh = fetch(req).then(function (res) { return save(req, res); });
+    var fresh = fetch(req, { cache: 'no-cache' }).then(function (res) { return save(req, res); });
     if (hit) { fresh.catch(function () {}); return hit; }
     return fresh;
   }));
