@@ -15,7 +15,7 @@ const { Content } = await render(sermon);
 <Site title={title} lang={lang} page="sermon" sections={sections}>
   {cover && <figure class="hero"><img src={`/img/${sermon.id}.jpg`} alt={title} width={cover.width} height={cover.height}></figure>}
   <header class="title">
-    <div class="eyebrow"><span class="lang">{LANGUAGE[lang]}</span> {formatDate(sermon.id)}{reference && ` · ${reference}`}</div>
+    <div class="eyebrow"><span class={`lang lang-${lang}`}>{LANGUAGE[lang]}</span> {formatDate(sermon.id)}{reference && ` · ${reference}`}</div>
     <h1>{title}</h1>
     {subtitle && <p class="en">{subtitle}</p>}
   </header>

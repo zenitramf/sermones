@@ -15,6 +15,7 @@
   --ink: #2a2a20;
   --muted: #6b6852;
   --olive: #4f6a45;       /* olive-tree green from the sketch */
+  --english: #3b5f86;     /* the "English" tag; "Spanish" is olive */
   --date: #a46a12;        /* Jericho date-palm gold */
   --line: #d6cbb0;
   --bar: rgba(246,241,228,.94);
@@ -28,13 +29,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
-    --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94); --mark: rgba(226,165,74,.16);
+    --olive: #9dbb8c; --english: #93b8dc; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94); --mark: rgba(226,165,74,.16);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #15140f; --surface: #211f18; --ink: #ece4cf; --muted: #a39d84;
-  --olive: #9dbb8c; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94); --mark: rgba(226,165,74,.16);
+  --olive: #9dbb8c; --english: #93b8dc; --date: #e2a54a; --line: #36332a; --bar: rgba(21,20,15,.94); --mark: rgba(226,165,74,.16);
   color-scheme: dark;
 }
 
@@ -138,6 +139,7 @@ header.title { padding-block: 22px 8px; }
   background: var(--olive); color: var(--bg);
   font: 700 12px/1.2 var(--font-body); letter-spacing: .04em; text-transform: none; vertical-align: 1px;
 }
+.lang-en { background: var(--english); }
 h1 {
   font-family: var(--font-display); font-weight: 700;
   font-size: 2em; line-height: 1.1; margin: 8px 0 6px; text-wrap: balance;

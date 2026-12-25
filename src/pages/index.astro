@@ -52,7 +52,7 @@ const columns = [
           <td role="cell" class="date"><time datetime={id}>{formatDate(id, "short")}</time></td>
           <td role="cell" class="name"><a href={`/${id}.html`} lang={data.lang}>{data.title}</a></td>
           <td role="cell" class="passage">{data.reference}</td>
-          <td role="cell" class="language"><span class="lang">{LANGUAGE[data.lang]}</span></td>
+          <td role="cell" class="language"><span class={`lang lang-${data.lang}`}>{LANGUAGE[data.lang]}</span></td>
         </tr>
       ))}
     </tbody>

@@ -140,3 +140,17 @@ test("the offline copy saves the styles and script under the addresses the pages
     expect(worker).toContain(JSON.stringify(address));
   }
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`English and Spanish tags have their own colors (${colorScheme})`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme });
+    const color = (selector: string) => page.locator(selector).first().evaluate((e) => getComputedStyle(e).backgroundColor);
+    await page.goto("/");
+    const [english, spanish] = [await color(".lang-en"), await color(".lang-es")];
+    expect(english).not.toBe(spanish);
+    await page.goto("/2026-12-20.html");
+    expect(await color(".lang")).toBe(english);
+    await page.goto("/2026-12-13.html");
+    expect(await color(".lang")).toBe(spanish);
+  });
+}
