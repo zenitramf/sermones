@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Ve dilo a las montañas.</title>
+<title>Go tell it on the mountain.</title>
 <link rel="preload" href="assets/fonts/alegreya-sans-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/alegreya.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/sermon.css">
@@ -14,18 +14,18 @@
   <div class="bar-inner">
     <button class="btn menu-btn" id="menuBtn" type="button" aria-haspopup="dialog" aria-controls="sheet">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
-      <span class="now" id="nowLabel">Secciones</span>
+      <span class="now" id="nowLabel">Sections</span>
     </button>
-    <button class="btn" id="smaller" type="button" aria-label="Letra más pequeña">A−</button>
-    <button class="btn" id="bigger" type="button" aria-label="Letra más grande">A+</button>
-    <button class="btn timer" id="timer" type="button" aria-label="Reloj: tocar para iniciar o pausar">0:00</button>
+    <button class="btn" id="smaller" type="button" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" type="button" aria-label="Larger text">A+</button>
+    <button class="btn timer" id="timer" type="button" aria-label="Timer: tap to start or pause">0:00</button>
   </div>
   <div class="progress"><span id="prog"></span></div>
 </div>
 
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Secciones del sermón" hidden>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Sermon sections" hidden>
   <div class="sheet-panel">
-    <h2>Ir a</h2>
+    <h2>Go to</h2>
     <ol id="toc">
       <li><a href="#primary-text">Primary Text</a></li>
       <li><a href="#the-reason-for-the-season-jesus"><span class="n">1</span>The reason for the season: Jesus</a></li>
@@ -34,10 +34,10 @@
       <li><a href="#our-role-in-telling-others"><span class="n">4</span>Our Role in telling others</a></li>
     </ol>
     <div class="sheet-tools">
-      <button class="btn" id="gotoMark" type="button" hidden>Ir a donde quedé</button>
-      <button class="btn" id="themeBtn" type="button">Modo oscuro</button>
-      <button class="btn" id="resetTimer" type="button">Reiniciar reloj</button>
-      <button class="btn" id="closeSheet" type="button">Cerrar</button>
+      <button class="btn" id="gotoMark" type="button" hidden>Go to where I left off</button>
+      <button class="btn" id="themeBtn" type="button">Dark mode</button>
+      <button class="btn" id="resetTimer" type="button">Reset timer</button>
+      <button class="btn" id="closeSheet" type="button">Close</button>
     </div>
   </div>
 </div>
@@ -46,9 +46,9 @@
   
 
   <header class="title">
-    <div class="eyebrow">20 de diciembre de 2026 · Luke 2:8-20</div>
-    <h1>Ve dilo a las montañas.</h1>
-    <p class="en">Go tell it on the mountain.</p>
+    <div class="eyebrow"><span class="lang">English</span> December 20, 2026 · Luke 2:8-20</div>
+    <h1>Go tell it on the mountain.</h1>
+    <p class="en">Ve dilo a las montañas.</p>
   </header>
 
 <section id="primary-text" data-label="Primary Text">
