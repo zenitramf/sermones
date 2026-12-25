@@ -1,6 +1,6 @@
 # Build instructions: sermon notes → pulpit page content
 
-You are turning one sermon's notes (`sermon.md`, in Spanish) into the body of a web page that a pastor reads on a phone while preaching. The `sermon` script supplies the page shell, title, menu, styles and image. You write **only** the sermon body, as HTML, to `content.html` in the work folder that `sermon prepare` printed (`~/.cache/sermon-build/<yyyy-MM-dd>/`, next to its copy of the notes, `sermon.md`).
+You are turning one sermon's notes (`sermon.md`, in Spanish or English) into the body of a web page that a pastor reads on a phone while preaching. The `sermon` script supplies the page shell, title, menu, styles and image. You write **only** the sermon body, as HTML, to `content.html` in the work folder that `sermon prepare` printed (`~/.cache/sermon-build/<yyyy-MM-dd>/`, next to its copy of the notes, `sermon.md`).
 
 ## Hard rules
 

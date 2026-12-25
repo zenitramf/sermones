@@ -127,11 +127,18 @@ main {
 
 header.title { padding-block: 22px 8px; }
 .eyebrow { font: 700 13px/1.2 var(--font-body); letter-spacing: .14em; text-transform: uppercase; color: var(--olive); }
+/* language of the sermon: English / Spanish */
+.lang {
+  display: inline-block; margin-right: .5em; padding: 3px 8px; border-radius: 999px;
+  background: var(--olive); color: var(--bg);
+  font: 700 12px/1.2 var(--font-body); letter-spacing: .04em; text-transform: none; vertical-align: 1px;
+}
+.list-items .lang { margin: 0 0 0 .5em; }
 h1 {
   font-family: var(--font-display); font-weight: 700;
   font-size: 2em; line-height: 1.1; margin: 8px 0 6px; text-wrap: balance;
 }
-.en { font-family: var(--font-display); font-style: italic; color: var(--muted); font-size: .9em; margin: 0; }
+.en { /* the title in the other language */ font-family: var(--font-display); font-style: italic; color: var(--muted); font-size: .9em; margin: 0; }
 
 section { padding-block: 10px; }
 h2 {

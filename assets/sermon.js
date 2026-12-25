@@ -32,7 +32,7 @@
     if (t) return t === 'dark';
     return window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
   }
-  function labelTheme() { themeBtn.textContent = isDark() ? 'Modo claro' : 'Modo oscuro'; }
+  function labelTheme() { themeBtn.textContent = isDark() ? 'Light mode' : 'Dark mode'; }
   labelTheme();
   themeBtn.onclick = function () {
     var next = isDark() ? 'light' : 'dark';
@@ -127,7 +127,7 @@
   }
   function onScroll() {
     current = currentSection();
-    nowLabel.textContent = current ? current.getAttribute('data-label') : 'Secciones';
+    nowLabel.textContent = current ? current.getAttribute('data-label') : 'Sections';
     var max = document.documentElement.scrollHeight - window.innerHeight;
     prog.style.width = (max > 0 ? Math.min(100, window.scrollY / max * 100) : 0) + '%';
   }
