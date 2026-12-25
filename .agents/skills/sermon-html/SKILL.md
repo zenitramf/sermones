@@ -47,7 +47,7 @@ You write the sermon body yourself (`content.html`, following [build-agent.md](b
 
 7. **Confirm it's served:** `curl -s -o /dev/null -w '%{http_code}\n' http://localhost:8000/<date>.html` must print `200`.
 
-8. **Report** to the user: the title, the cover image used (or that the date has no `-cover` image), the number of points, and the link `https://zen-sermons-sync.exe.xyz/<date>.html`.
+8. **Report** to the user: the title, the primary text and its translation (or that the notes don't name one), the cover image used (or that the date has no `-cover` image), the number of points, and the link `https://zen-sermons-sync.exe.xyz/<date>.html`.
 
 ## Changing the look or the tools
 
@@ -80,9 +80,14 @@ sermon-lang:
 |---|---|
 | frontmatter `name-spanish` | the big Spanish title |
 | frontmatter `name` | small italic subtitle (left out if it's the same as the Spanish title) |
-| frontmatter `primary-text-spanish` (or `primary-text-english` if there's no Spanish one) | the reference after the date at the top |
-| the rest of the frontmatter (`sermon-lang`, `tags`, …) | nothing: metadata only, never on the page and not compared |
+| frontmatter `primary-text-english` / `primary-text-spanish` | the first section of the page, with the whole passage, and the reference after the date at the top (see below) |
+| frontmatter `sermon-lang` | the language of the primary text |
+| the rest of the frontmatter (`tags`, …) | nothing: metadata only, never on the page and not compared |
 | everything before the first `##` | nothing: it's the title block (see below) |
+
+**The primary text always comes first.** The script writes that section itself; it's never part of `content.html`. An English sermon (`sermon-lang: English`) uses `primary-text-english` and the KJV, under "Primary Text". A Spanish one uses `primary-text-spanish` and the RVR1960, under "Texto Primario". With two languages, the first one counts; with none, Spanish. If the field for that language is empty, the other one is used, with the book name translated. The verses come from the verse-copier's database (`/srv/verse-copier/bible.sqlite`, read by `scripts/bible.py`), not from the notes. A reference that doesn't exist stops `prepare`: tell the user what it printed, so they can correct the field in Obsidian. If neither field is filled in, the page has only what the body has (`## Texto Primario` in older notes).
+
+If only that field changed in the notes, `sermon primary-text <date>` updates the page without writing the body again. Then check, commit and push as above.
 
 Older notes have no title in the frontmatter (or no frontmatter at all). For those, the body is read the old way, and any field the frontmatter lacks is filled the same way. If both have a title, the frontmatter wins.
 
@@ -112,7 +117,8 @@ The page keeps the notes' wording exactly as written and doesn't correct anythin
 
 ## Files
 
-- `scripts/sermon.py` (`sermon`): `list`, `info <date>|--markdown <file>`, `prepare <date>`, `assemble <date>`, `check <date> [--shell-only]` (for a page with no notes), `update-shell [<date>]`. Global options: `--sermon-root <vault>` (default `$SERMON_ROOT` or `/home/exedev/vaults/Sermons`), `--out-dir <site>` (default this repository). Needs Python 3 and ImageMagick.
+- `scripts/sermon.py` (`sermon`): `list`, `info <date>|--markdown <file>`, `prepare <date>`, `assemble <date>`, `check <date> [--shell-only]` (for a page with no notes), `primary-text [<date>]`, `update-shell [<date>]`. Global options: `--sermon-root <vault>` (default `$SERMON_ROOT` or `/home/exedev/vaults/Sermons`), `--out-dir <site>` (default this repository). Needs Python 3 and ImageMagick.
+- `scripts/bible.py`: reads Bible references in English or Spanish and gets their verses from the database.
 - `build-agent.md`: the rules for turning notes into `content.html`.
 - `template.html`: the page shell. The styles and script live in `assets/` at the repository root.
 - `/srv/sermones/deploy/nginx-sermones.conf`: the web server config (installed at `/etc/nginx/sites-enabled/sermones`).

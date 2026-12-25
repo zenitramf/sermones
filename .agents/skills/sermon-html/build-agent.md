@@ -16,7 +16,9 @@ The title block is:
 - the YAML frontmatter at the top of the file: the block from the first line `---` to the next `---` (`name`, `name-spanish`, `primary-text-english`, `primary-text-spanish`, `sermon-lang`, `tags`, …). It's metadata, not text. The script takes the title, English subtitle and reference from it.
 - every line after the frontmatter and before the first `##` heading. In older notes, that's the `# English title (Español)` line and the Spanish title line under it. In new notes, it's usually empty or a copy of the title.
 
-The script prints the title block. Do not include any of it in `content.html`, not even a verse placed above the first `##`. The check doesn't expect the frontmatter or those lines in the body (`assemble` lists the skipped lines as `note:`). `content.html` starts with the section of the first `##` heading.
+**The primary text is the script's job.** When the frontmatter has a `primary-text-…` field, the script puts that passage first on the page, word for word from the Bible database. `sermon prepare` says so. Leave out every copy of it that comes before the first point: a verse above the first `##`, and a `## Texto Primario` / `## Primary Text` section that has only that passage.
+
+The script prints the title block. Do not include any of it in `content.html`, not even a verse placed above the first `##`. The check doesn't expect the frontmatter or those lines in the body (`assemble` lists the skipped lines as `note:`). `content.html` starts with the section of the first `##` heading (the one after the primary text, if that has a section of its own).
 
 ## Sections
 
@@ -26,7 +28,7 @@ Each section has an `id` (the heading in lower case, accents removed, non-letter
 
 | Heading in the notes | HTML |
 |---|---|
-| `## Texto Primario` / `## Texto primario` | `<section id="texto-primario" data-label="Texto Primario"><h3>Texto Primario</h3>…` |
+| `## Texto Primario` / `## Texto primario` (only when `prepare` says there's no primary text in the frontmatter) | `<section id="texto-primario" data-label="Texto Primario"><h3>Texto Primario</h3>…` |
 | `## Declaración` | as above with `<h3>`; each paragraph under it is `<p class="statement">…</p>` |
 | `## Telos …` (or `Proposición`) | as above with `<h3>`; each paragraph under it is `<p class="statement q">…</p>` |
 | `## Transición` | as above with `<h3>` |

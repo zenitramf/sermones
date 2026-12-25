@@ -11,6 +11,7 @@ against the notes word for word, assembles the page from ../template.html, and r
   sermon assemble 2026-11-29       check the agent's content.html and build the page
   sermon check 2026-11-29          check a built page against its notes (PASS / FAIL)
   sermon check 2026-11-22 --shell-only
+  sermon primary-text [DATE]       put the primary text first on built pages again (no agent)
   sermon update-shell [DATE]       put built pages in the current template.html (no agent)
 
 Needs only Python 3 and ImageMagick (convert, identify).
@@ -26,6 +27,8 @@ import sys
 import unicodedata
 from datetime import date as Date
 from pathlib import Path
+
+import bible
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = SKILL_DIR.parent.parent.parent
@@ -241,7 +244,6 @@ def titles(path):
     meta = frontmatter(path)
     old = body_titles(body_lines(path))
     fm_es, fm_en = meta_text(meta, 'name-spanish'), meta_text(meta, 'name')
-    fm_ref = meta_text(meta, 'primary-text-spanish') or meta_text(meta, 'primary-text-english')
     from_meta = bool(fm_es or fm_en)
     if from_meta:
         es = fm_es or old['es']
@@ -253,10 +255,108 @@ def titles(path):
         h1 = es
     else:
         h1, en = old['h1'], old['en']
+    return {'h1': h1, 'en': en, 'first_ref': primary_reference(meta) or old['first_ref'],
+            'lang': sermon_langs(meta), 'from_meta': from_meta}
+
+
+# ---------- the primary text ----------
+# The passage in the frontmatter (primary-text-english / primary-text-spanish) is the first section of the
+# page. This script writes it, from the Bible database: KJV for an English sermon, RVR1960 for a Spanish one.
+
+PRIMARY_LABEL = {'en': 'Primary Text', 'es': 'Texto Primario'}
+PRIMARY_RE = re.compile(r'(?s)^\s*<section id="primary-text"[^>]*>.*?</section>\s*')
+
+
+def sermon_langs(meta):
     lang = meta.get('sermon-lang', '')
-    lang = [lang] if isinstance(lang, str) and lang else lang if isinstance(lang, list) else []
-    return {'h1': h1, 'en': en, 'first_ref': fm_ref or old['first_ref'],
-            'lang': lang, 'from_meta': from_meta}
+    return [lang] if isinstance(lang, str) and lang else lang if isinstance(lang, list) else []
+
+
+def sermon_lang(meta):
+    """'en' or 'es': the first language in sermon-lang; Spanish if there is none."""
+    first = plain((sermon_langs(meta) or [''])[0])
+    return 'en' if first.startswith(('en', 'ing')) else 'es'
+
+
+def primary_passage(meta):
+    """The passage in the field for the sermon's language, or in the other one if that is empty. None if both are."""
+    fields = {'en': 'primary-text-english', 'es': 'primary-text-spanish'}
+    lang = sermon_lang(meta)
+    for key in (fields[lang], fields['es' if lang == 'en' else 'en']):
+        if meta_text(meta, key):
+            try:
+                return bible.parse(meta_text(meta, key))
+            except bible.BadReference as e:
+                raise Fail(f'{key} in the notes: {e}. Ask the user to correct it in the notes.')
+    return None
+
+
+def primary_reference(meta):
+    passage = primary_passage(meta)
+    return bible.label(passage, sermon_lang(meta)) if passage else ''
+
+
+def primary_text(md_path):
+    """The first section of the page, or None if the notes name no primary text."""
+    meta = frontmatter(md_path)
+    passage, lang = primary_passage(meta), sermon_lang(meta)
+    if not passage:
+        return None
+    try:
+        parts = bible.verses(passage, lang)
+    except bible.BadReference as e:
+        raise Fail(f'Primary text in the notes: {e}')
+    boxes = []
+    for ref, rows in parts:
+        ps, chapter = [], rows[0][0]
+        for c, v, text in rows:
+            ps.append(f'<p><sup>{v if c == chapter else f"{c}:{v}"}</sup>{to_html_text(text)}</p>')
+            chapter = c
+        boxes.append('\n'.join(['<div class="scripture">', f'<span class="ref">{to_html_text(ref)}</span>', *ps, '</div>']))
+    name = PRIMARY_LABEL[lang]
+    other = meta_text(meta, 'primary-text-spanish' if lang == 'en' else 'primary-text-english')
+    note = ''
+    try:
+        if other and bible.parse(other) != passage:
+            note = f'primary-text-english and primary-text-spanish are different passages; the page uses {bible.label(passage, lang)}'
+    except bible.BadReference as e:
+        note = f'the primary-text field for the other language: {e}'
+    return {
+        'html': f'<section id="primary-text" data-label="{name}">\n<h3>{name}</h3>\n' + '\n'.join(boxes) + '\n</section>',
+        'ref': bible.label(passage, lang), 'translation': bible.TRANSLATION[lang], 'count': sum(len(r) for _, r in parts), 'note': note,
+        'names': {plain(x) for x in (*PRIMARY_LABEL.values(), bible.label(passage, 'en'), bible.label(passage, 'es'),
+                                     *(meta_text(meta, k) for k in ('primary-text-english', 'primary-text-spanish')))},
+        'plain': html_plain('\n'.join(boxes)),
+    }
+
+
+def repeats_primary(primary, heading, texts):
+    """Whether a section is only the primary text again (older pages and notes have it as '## Texto Primario')."""
+    return plain(heading) in primary['names'] and all(plain(t) in primary['names'] or plain(t) in primary['plain'] for t in texts)
+
+
+def without_primary(content, primary):
+    """The body without the section this script writes, and without a first section that repeats it."""
+    content = PRIMARY_RE.sub('', content, count=1)
+    m = re.match(r'(?s)\s*<section\b([^>]*)>(.*?)</section>\s*', content)
+    if primary and m:
+        h = re.match(r'(?s)\s*<(h2|h3)>(.*?)</\1>', m.group(2))
+        name = re.search(r'\bdata-label="([^"]*)"', m.group(1))  # some older pages have a label and no heading
+        heading = re.sub(r'<[^>]+>', ' ', h.group(2)) if h else html.unescape(name.group(1)) if name else ''
+        if repeats_primary(primary, heading, content_blocks(m.group(2)[h.end():] if h else m.group(2))):
+            content = content[m.end():]
+    return content
+
+
+def notes_text(md_path, primary):
+    """read_markdown, without a first section that repeats the primary text."""
+    paras = read_markdown(md_path)
+    start = next((i for i, p in enumerate(paras) if not p['in_title']), None)
+    if primary and start is not None:
+        end = next((i for i in range(start + 1, len(paras)) if re.match(r'\s*##', paras[i]['raw'])), len(paras))
+        if repeats_primary(primary, paras[start]['text'], [p['text'] for p in paras[start + 1:end]]):
+            del paras[start:end]
+    return paras
 
 
 def body_titles(lines):
@@ -299,10 +399,11 @@ def short(s):
     return s[:90] + '…' if len(s) > 90 else s
 
 
-def compare_text(md_path, reader_html, content_html):
-    """Compare page text with the notes both ways. Returns a list of problems (empty = match)."""
+def compare_text(md_path, reader_html, content_html, primary=None):
+    """Compare page text with the notes both ways. Returns a list of problems (empty = match).
+    content_html is the body without the primary text, which comes from the Bible database."""
     problems = []
-    paras = read_markdown(md_path)  # without the YAML frontmatter, which is never on the page
+    paras = notes_text(md_path, primary)  # without the YAML frontmatter, which is never on the page
     page_plain = html_plain(reader_html)
     body_plain = html_plain(content_html)  # order is checked in the body only
     lenient = titles(md_path)['from_meta']
@@ -342,6 +443,11 @@ def title_block_notes(md_path, reader_html):
 
 
 # ---------- page assembly ----------
+
+def eyebrow_text(d, ref):
+    when = Date.fromisoformat(d)
+    return f'{when.day} de {MONTHS[when.month - 1]} de {when.year}' + (f' · {ref}' if ref else '')
+
 
 def toc(content):
     """Menu entries from the body's sections: <section id data-label [class="sub"]><h2|h3>..."""
@@ -468,6 +574,8 @@ def cmd_info(a):
     print(f'Title:         {t["h1"]}')
     print(f'EnglishTitle:  {t["en"]}')
     print(f'Reference:     {t["first_ref"]}')
+    primary = primary_text(md)
+    print(f'Primary text:  ' + (f'{primary["ref"]}, {primary["translation"]}, {primary["count"]} verse(s)' if primary else 'none in the frontmatter'))
     print(f'Language:      {", ".join(t["lang"])}')
     head = [p['text'] for p in paras if p['in_title']]
     print(f'Before ##:     {len(head)} line(s)' + (' (skipped; not required on the page)' if t['from_meta'] else ' (required on the page)'))
@@ -484,6 +592,7 @@ def work_dir(d):
 def cmd_prepare(a):
     d = need_date(a.date)
     md = Path(a.markdown) if a.markdown else find_markdown(sermon_root(a.sermon_root), d)
+    primary = primary_text(md)
     w = work_dir(d)
     if w.exists():
         shutil.rmtree(w)
@@ -494,6 +603,12 @@ def cmd_prepare(a):
     print(f'Notes:        {md}')
     print(f'Title:        {t["h1"]}' + (f'  ({t["en"]})' if t['en'] else ''))
     print(f'Reference:    {t["first_ref"] or "(none)"}')
+    if primary:
+        print(f'Primary text: {primary["ref"]} ({primary["translation"]}, {primary["count"]} verse(s)). assemble puts it first on the page: leave it out of content.html')
+        if primary['note']:
+            print(f'  note: {primary["note"]}')
+    else:
+        print('Primary text: none in the frontmatter (primary-text-english / primary-text-spanish)')
     print(f'Work folder:  {w}')
     print(f'Next: follow {SKILL_DIR / "build-agent.md"} to turn {w / "sermon.md"} into {w / "content.html"},')
     print(f'      then run: sermon assemble {d}')
@@ -516,16 +631,21 @@ def cmd_assemble(a):
     content = re.sub(r'^\s*```\w*\s*', '', content)
     content = re.sub(r'\s*```\s*$', '', content).strip()
     t = titles(md)
+    primary = primary_text(md)
+    content = without_primary(content, primary)
     problems = []
     if not re.match(r'<section\b', content):
         problems.append('content.html must start with <section')
     if re.search(r'(?i)<(script|style|iframe|img|link|meta)\b|\son\w+\s*=|\sstyle\s*=', content):
         problems.append('content.html contains a tag or attribute that is not allowed (script/style/img/on…=/style=)')
-    entries = toc(content)
-    if not entries:
+    if not toc(content):
         problems.append('no <section id=… data-label=…><h2|h3> headings found')
+    body = content
+    if primary:
+        content = f'{primary["html"]}\n{body}'
+    entries = toc(content)
     reader = f'<h1>{to_html_text(t["h1"])}</h1><p>{to_html_text(t["en"])}</p>\n{content}'
-    problems += compare_text(md, reader, content)
+    problems += compare_text(md, reader, body, primary)
     if problems:
         write_text(feedback_file, '\n'.join(problems) + '\n')
         print(f'FAIL: content.html does not match the notes ({len(problems)} problem(s)). Nothing was written.')
@@ -535,7 +655,7 @@ def cmd_assemble(a):
         return 1
     if feedback_file.exists():
         feedback_file.unlink()
-    for n in title_block_notes(md, reader):
+    for n in ([primary['note']] if primary and primary['note'] else []) + title_block_notes(md, reader):
         print(f'  note: {n}')
 
     hero, image_used = '', 'none'
@@ -545,12 +665,8 @@ def cmd_assemble(a):
         hero = hero_html(f'img/{d}.jpg', t['h1'], w_, h_)
         image_used = cover.name
 
-    when = Date.fromisoformat(d)
-    eyebrow = f'{when.day} de {MONTHS[when.month - 1]} de {when.year}'
-    if t['first_ref']:
-        eyebrow += f' · {t["first_ref"]}'
     parts = {
-        'title': to_html_text(t['h1']), 'eyebrow': to_html_text(eyebrow), 'h1': to_html_text(t['h1']),
+        'title': to_html_text(t['h1']), 'eyebrow': to_html_text(eyebrow_text(d, t['first_ref'])), 'h1': to_html_text(t['h1']),
         'en': f'<p class="en">{to_html_text(t["en"])}</p>' if t['en'] else '',
         'hero': hero, 'toc': entries, 'content': content,
     }
@@ -560,6 +676,7 @@ def cmd_assemble(a):
     print(f'Notes:         {md}')
     print(f'Title:         {t["h1"]}')
     print(f'EnglishTitle:  {t["en"]}')
+    print(f'Primary text:  ' + (f'{primary["ref"]} ({primary["translation"]}, {primary["count"]} verse(s))' if primary else 'none in the frontmatter'))
     print(f'Image:         {image_used}')
     points = content.count('<span class="num">')
     scripture = content.count('class="scripture"')
@@ -584,9 +701,14 @@ def cmd_check(a):
     if not a.shell_only:
         root = sermon_root(a.sermon_root)
         md = Path(a.markdown) if a.markdown else find_markdown(root, d)
-        problems += compare_text(md, reader_html(h), page_parts(h)['content'])
-        notes = title_block_notes(md, reader_html(h))
-        checked = len(read_markdown(md))
+        primary, content = primary_text(md), page_parts(h)['content']
+        if primary and not content.startswith(primary['html']):
+            problems.append(f'the page does not start with the primary text, {primary["ref"]} ({primary["translation"]}). Run: sermon primary-text {d}')
+        if primary and to_html_text(eyebrow_text(d, primary['ref'])) != page_parts(h)['eyebrow']:
+            problems.append(f'the reference after the date is not {primary["ref"]}. Run: sermon primary-text {d}')
+        problems += compare_text(md, reader_html(h), PRIMARY_RE.sub('', content, count=1), primary)
+        notes = ([primary['note']] if primary and primary['note'] else []) + title_block_notes(md, reader_html(h))
+        checked = len(notes_text(md, primary))
         if find_covers(root, d) and 'class="hero"' not in h:
             problems.append('a cover image exists for this date but the page has none')
     if re.search(r'\{\{[A-Z_]+\}\}', h):
@@ -623,6 +745,32 @@ def cmd_check(a):
     print(f'PASS: {what} in {page} ({kb} KB, image: {image})')
     for n in notes:
         print(f'  note: {n}')
+    return 0
+
+
+def cmd_primary_text(a):
+    """Put the primary text first on built pages, from the notes' frontmatter. The rest of the body stays as it is."""
+    out_dir, root = Path(a.out_dir), sermon_root(a.sermon_root)
+    pages = [out_dir / f'{need_date(a.date)}.html'] if a.date else built_pages(out_dir)
+    for p in pages:
+        if not p.exists():
+            raise Fail(f'Page not found: {p}')
+        try:
+            md = find_markdown(root, p.stem)
+        except Fail as e:
+            print(f'skipped {p.name}: {e}')
+            continue
+        primary, parts = primary_text(md), page_parts(read_text(p))
+        if not primary or not parts['content']:
+            print(f'skipped {p.name}: ' + ('no primary-text field in the notes' if not primary else 'could not find the sermon body'))
+            continue
+        parts['content'] = f'{primary["html"]}\n{without_primary(parts["content"], primary)}'
+        parts['toc'] = toc(parts['content'])
+        parts['eyebrow'] = to_html_text(eyebrow_text(p.stem, primary['ref']))
+        write_text(p, new_page(parts))
+        print(f'updated {p.name}: {primary["ref"]} ({primary["translation"]}, {primary["count"]} verse(s))')
+        if primary['note']:
+            print(f'  note: {primary["note"]}')
     return 0
 
 
@@ -670,6 +818,8 @@ def main():
     s.add_argument('date')
     s.add_argument('--markdown')
     s.add_argument('--shell-only', action='store_true', help='check only the shell (page has no notes)')
+    s = sub.add_parser('primary-text', help='put the primary text first on built pages, from the notes and the Bible database')
+    s.add_argument('date', nargs='?')
     s = sub.add_parser('update-shell')
     s.add_argument('date', nargs='?')
     a = ap.parse_args()
@@ -677,7 +827,7 @@ def main():
         if a.cmd == 'info' and not (a.date or a.markdown):
             raise Fail('Pass a date or --markdown <file>.')
         return {'list': cmd_list, 'info': cmd_info, 'prepare': cmd_prepare, 'assemble': cmd_assemble,
-                'check': cmd_check, 'update-shell': cmd_update_shell}[a.cmd](a) or 0
+                'check': cmd_check, 'primary-text': cmd_primary_text, 'update-shell': cmd_update_shell}[a.cmd](a) or 0
     except Fail as e:
         print(f'FAIL: {e}')
         return 1
