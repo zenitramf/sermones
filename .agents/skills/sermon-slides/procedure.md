@@ -1,17 +1,12 @@
----
-name: canva-verse-slides
-description: Fill a Spanish sermon slide deck in Canva (folder "Message Slides Spanish") with the main-point titles and the verses from a sermon notes file, in sermon order, with each verse centered vertically. Run headless by the sermon-slides command on the zen-sermons-sync VM; the design name, notes file and options are given in the prompt.
----
+# Filling a deck: the procedure
 
-# Sermon verse slides in Canva
-
-You run headless (`claude -p`), so there is no one to ask. The prompt gives you:
+Followed by Shelley (through [SKILL.md](SKILL.md)) and by the sermon agent in Obsidian, each with its own connection to Canva's MCP server. The tools named here are that server's. Once it starts, there's nothing to ask: everything needed is known beforehand:
 
 - **Design name**: the title of a design in the Canva folder **Message Slides Spanish** (folder ID `FAHXj8EzeMw`, share link `https://canva.link/asj76a7unc709pt`).
 - **Notes file**: a sermon `.md` in the Obsidian vault (`/home/exedev/vaults/Sermons/<year>/<yyyy-MM-dd>-<Libro>-<cap>-<vers>.md`). Read it; never edit it.
 - **Reset**: whether pages after slide 3 may be deleted.
 
-Whenever a step says **stop**, change nothing more in the design (`cancel` an open transaction), print a line starting with `FAIL:` that says why, and end. Otherwise do the whole job without stopping. It's a routine weekly task.
+Whenever a step says **stop**, change nothing more in the design (`cancel` an open transaction), report a line starting with `FAIL:` that says why, and end. Otherwise do the whole job without stopping. It's a routine weekly task.
 
 ## 1. Find the design
 
@@ -27,14 +22,14 @@ Read the design (`read-design` with thumbnails and page metadata). A deck ready 
 
 - Exactly 3 slides in that order and layout: continue.
 - Slides 1 to 3 aren't that (missing, wrong order, different layout): **stop**, and describe what each of the first pages is.
-- If the prompt lists custom main-point slides that must be kept:
+- If you were told about custom main-point slides that must be kept:
   - Keep slide 1 exactly as the title slide.
   - Slide 2 is main point 1, slide 4 is main point 2, slide 5 is main point 3. Do not change or delete them.
   - Slide 3 is the only verse template. Do not create or duplicate the header/main-point slides.
   - Verify slide 2 is `## Dios mora con los que le temen`, slide 4 is `## Dios da provisión a los que le temen`, slide 5 is `## Dios da libertad a los que le temen`. If any differs, **stop** and describe it.
   - Count only verse slides for V below; H is 0 because the three main-point slides already exist.
   - Continue to step 4, but skip deleting or duplicating slides 2, 4 or 5. Duplicate only slide 3 for the verse slides. Reorder the final deck to the sermon order in step 5.
-- More than 3 slides: if Reset is **yes**, continue and delete slides 4 and later in step 4. If Reset is **no**, **stop** with `FAIL: <design> has N slides; it should have 3 (title, header, verse). Run again with --reset to delete slides 4–N.`
+- More than 3 slides: if Reset is **yes**, continue and delete slides 4 and later in step 4. If Reset is **no**, **stop** with `FAIL: <design> has N slides; it should have 3 (title, header, verse). Reset deletes slides 4–N.`
 
 ## 3. Plan the slides from the notes
 
@@ -43,7 +38,7 @@ Read the notes from top to bottom and list the slides in order. Slide 1 stays fi
 - **Verse slides:** one slide for **each verse** in every `> Libro cap:vers` blockquote, in the order the blockquotes appear. A passage that is used twice gets slides both times.
   - Reference box: the full reference as written in the file (e.g. `Proverbios 2:1-5`), the same on every slide of that passage.
   - Verse box: the plain verse number, a space, then the text, e.g. `4 Si como a la plata la buscares, Y la escudriñares como a tesoros,`. Convert superscript numbers (⁴) to normal digits. Leave out `==highlight==`, `**bold**` and other Markdown marks.
-- **Header slides:** If the prompt says custom main-point slides are already present, do not create, change or delete them. Use them as the three main-point slides in the order already in the deck, and place the verse slides relative to them. Otherwise, one for each `##` **main point** only, with the heading text (no trailing colon). These are the points the pulpit page numbers 1, 2, 3…. No header slide for Texto primario, Declaración, Telos/Proposición, Introducción, Transición, Conclusión, Invitación, Aplicación or Oración. **Never add a "Conclusión" slide.** Verses under those sections still get verse slides in their place, so the conclusion's verses go straight after the last main point's verses.
+- **Header slides:** If you were told that custom main-point slides are already present, do not create, change or delete them. Use them as the three main-point slides in the order already in the deck, and place the verse slides relative to them. Otherwise, one for each `##` **main point** only, with the heading text (no trailing colon). These are the points the pulpit page numbers 1, 2, 3…. No header slide for Texto primario, Declaración, Telos/Proposición, Introducción, Transición, Conclusión, Invitación, Aplicación or Oración. **Never add a "Conclusión" slide.** Verses under those sections still get verse slides in their place, so the conclusion's verses go straight after the last main point's verses.
 - Quotes that aren't Scripture (e.g. Jim Elliot) get no slide. Mention them in the report.
 
 Count H header slides and V verse slides.

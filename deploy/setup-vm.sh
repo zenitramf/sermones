@@ -3,15 +3,15 @@
 # Safe to run again. Expects: this repo cloned at /srv/sermones (via the exe.dev GitHub
 # integration remote https://github.int.exe.xyz/zenitramf/sermones.git), the Obsidian vault
 # synced to /home/exedev/vaults/Sermons, nginx + ImageMagick installed (exeuntu has both), and,
-# for the Canva slides, Claude Code (`claude`) signed in to a claude.ai account with Canva connected.
+# Shelley running (it has the Canva connection for the slides; sign in at the end).
 set -euo pipefail
 REPO=/srv/sermones
 SKILLS=$REPO/.agents/skills
 
 # The commands
-chmod +x "$SKILLS/sermon-html/scripts/sermon.py" "$SKILLS/sermon-slides/scripts/sermon-slides.py"
+chmod +x "$SKILLS/sermon-html/scripts/sermon.py"
 sudo ln -sfn "$SKILLS/sermon-html/scripts/sermon.py" /usr/local/bin/sermon
-sudo ln -sfn "$SKILLS/sermon-slides/scripts/sermon-slides.py" /usr/local/bin/sermon-slides
+sudo rm -f /usr/local/bin/sermon-slides # older setups: it ran Claude Code
 
 # Shelley: the skills (user-level, so they're available in every conversation) and a pointer in AGENTS.md
 for s in sermon-html sermon-slides; do ln -sfn "$SKILLS/$s" "$HOME/.config/shelley/$s"; done
@@ -24,10 +24,16 @@ if ! grep -q 'sermon-slides' "$AGENTS" 2>/dev/null; then
 This VM builds and serves the pastor's sermon pages. The site and its tools live in the git
 repository /srv/sermones (read /srv/sermones/AGENTS.md before changing anything there).
 - Notes -> pulpit web page: the sermon-html skill.
-- Notes -> verse and title slides in Canva: the sermon-slides skill (runs Claude Code, which has
-  the Canva connector).
+- Notes -> verse and title slides in Canva: the sermon-slides skill, with the `canva` MCP server
+  (`shelley mcp list canva`). Never run Claude Code (`claude`) for it.
 Commit and push every change to that repo.
 EOF
+fi
+
+# Shelley: Canva's MCP server, for the slides
+export SHELLEY_SOCKET="${SHELLEY_SOCKET:-$HOME/.config/shelley/shelley.sock}"
+if ! shelley mcp -url "unix://$SHELLEY_SOCKET" list | grep -q '^canva '; then
+  shelley mcp -url "unix://$SHELLEY_SOCKET" add canva -d "Canva, signed in to the pastor's account: designs, folders, exports. Used for the weekly sermon slides." https://mcp.canva.com/mcp
 fi
 
 # Web server: nginx serves the repository on port 8000 (the exe.dev proxy port)
@@ -36,4 +42,5 @@ sudo rm -f /etc/nginx/sites-enabled/default
 sudo nginx -t
 sudo systemctl enable --quiet nginx
 sudo systemctl restart nginx
+echo "Canva: sign in once at https://$(hostname -s).shelley.exe.xyz/mcp/login/canva"
 echo "OK: http://localhost:8000/ serves $REPO"
