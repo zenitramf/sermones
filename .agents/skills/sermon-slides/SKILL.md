@@ -17,7 +17,7 @@ The decks live in the Canva folder **Message Slides Spanish** (`https://canva.li
 
 ## Steps
 
-1. **Check the sign-in:** `shelley mcp auth canva`. If it isn't logged in, give the user this link and wait: [Sign in to Canva](/mcp/login/canva).
+1. **Check the sign-in:** `shelley mcp auth canva`. If it isn't logged in, give the user exactly this link and wait: [Sign in to Canva](https://zen-sermons-sync.shelley.exe.xyz/mcp/login/canva).
 2. **Ask for the design.** List the folder and ask the user which design to fill, showing the list. Don't pick one yourself, even if a title matches this week's date.
    ```
    shelley mcp call canva.list-folder-items folder_id=FAHXj8EzeMw 'item_types=["design"]' sort_by=modified_descending
